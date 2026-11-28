@@ -28,37 +28,28 @@ def seed() -> None:
     if db.list_users():
         return
 
+    # No subscriptions: no features.
     db.create_user("nosubs@example.com", "Nora No-Subs")
 
-    user = db.create_user("digital@example.com", "Dana Digital")
-    _add_subscription_at_offsets(user["id"], ProductCode.DIGITAL, -30)
-
-    user = db.create_user("print@example.com", "Priya Print")
-    _add_subscription_at_offsets(user["id"], ProductCode.PRINT, -90, 275)
-
-    user = db.create_user("premium@example.com", "Pat Premium")
-    _add_subscription_at_offsets(user["id"], ProductCode.PREMIUM, -365)
-
+    # Two active products at once: features are the union of both.
     user = db.create_user("stacked@example.com", "Sam Stacked")
     _add_subscription_at_offsets(user["id"], ProductCode.DIGITAL, -60)
-    _add_subscription_at_offsets(user["id"], ProductCode.PRINT, -10)
+    _add_subscription_at_offsets(user["id"], ProductCode.PRINT, -10, 355)
 
+    # Active now, expires in 2 days: try `as_of` a few days ahead.
     user = db.create_user("expiring@example.com", "Evan Expiring")
     _add_subscription_at_offsets(user["id"], ProductCode.PREMIUM, -28, 2)
 
-    user = db.create_user("expired@example.com", "Ellie Expired")
-    _add_subscription_at_offsets(user["id"], ProductCode.DIGITAL, -120, -30)
-
-    user = db.create_user("revoked@example.com", "Riley Revoked")
-    _add_subscription_at_offsets(user["id"], ProductCode.PREMIUM, -45, revoked_days=-5)
-
-    user = db.create_user("scheduled@example.com", "Sky Scheduled")
-    _add_subscription_at_offsets(user["id"], ProductCode.PRINT, 7, 372)
-
+    # Expired digital followed by active premium.
     user = db.create_user("upgraded@example.com", "Uma Upgraded")
     _add_subscription_at_offsets(user["id"], ProductCode.DIGITAL, -200, -20)
     _add_subscription_at_offsets(user["id"], ProductCode.PREMIUM, -20)
 
+    # Expired print, then a digital subscription that was revoked: no features.
     user = db.create_user("churned@example.com", "Charlie Churned")
     _add_subscription_at_offsets(user["id"], ProductCode.PRINT, -400, -35)
     _add_subscription_at_offsets(user["id"], ProductCode.DIGITAL, -35, revoked_days=-3)
+
+    # Starts next week: no features until then.
+    user = db.create_user("scheduled@example.com", "Sky Scheduled")
+    _add_subscription_at_offsets(user["id"], ProductCode.PRINT, 7, 372)
