@@ -1,4 +1,11 @@
 import { addMonths, addWeeks, addYears } from "date-fns";
+import { FeatureCode } from "@/types";
+
+export const FEATURE_LABELS: Record<FeatureCode, string> = {
+  [FeatureCode.web_access]: "Web access",
+  [FeatureCode.ad_free]: "Ad-free",
+  [FeatureCode.print_delivery]: "Print delivery",
+};
 
 export const DATE_PRESETS = {
   none: { label: "No end date", end: () => undefined },

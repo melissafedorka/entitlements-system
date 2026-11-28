@@ -4,20 +4,21 @@ import { Suspense } from "react";
 import { useTheme } from "next-themes";
 import { ViewingDatePicker } from "@/components/viewing-date-picker";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import Link from "next/link";
 
 export function Navbar() {
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <header className="flex justify-between items-center border-b-[3px] border-double border-foreground/70 px-6 py-3">
-      <div className="flex flex-col">
+      <Link className="flex flex-col" href="/">
         <h1 className="text-2xl font-semibold [font-variation-settings:'opsz'_96]">
           Entitlements
         </h1>
         <span className="hidden text-[0.7rem] font-semibold uppercase tracking-widest text-brand sm:inline">
           Subscription Admin
         </span>
-      </div>
+      </Link>
       <div className="flex items-center gap-4">
         <Suspense>
           <ViewingDatePicker />

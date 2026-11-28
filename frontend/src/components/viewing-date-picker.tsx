@@ -21,7 +21,7 @@ import {
   DATE_PRESET_KEYS,
   DATE_PRESETS,
   type DatePreset,
-} from "@/lib/date-presets";
+} from "@/lib/constants";
 
 const PRESETS = DATE_PRESET_KEYS.filter((key) => key !== "custom");
 

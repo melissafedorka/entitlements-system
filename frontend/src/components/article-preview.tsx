@@ -12,14 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useUserEntitlements } from "@/hooks/use-user-entitlements";
 import { useUsers } from "@/hooks/use-users";
 import { formatWeekday, nextWeekday } from "@/lib/datetime";
+import { FEATURE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { FeatureCode } from "@/types";
-
-const FEATURE_LABELS: Record<FeatureCode, string> = {
-  [FeatureCode.web_access]: "Web access",
-  [FeatureCode.ad_free]: "Ad-free",
-  [FeatureCode.print_delivery]: "Print delivery",
-};
 
 const SUNDAY_DAY_OF_WEEK = 0;
 
