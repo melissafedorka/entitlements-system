@@ -1,11 +1,11 @@
 import { useViewingDate } from "@/hooks/use-viewing-date";
-import { api, unwrap } from "@/lib/api";
+import { api, SWR_KEYS, unwrap } from "@/lib/api";
 import useSWR from "swr";
 
 export function useUserSubscriptions(userId: number | null) {
   const { asOfParam } = useViewingDate();
   return useSWR(
-    userId === null ? null : ["users", userId, "subscriptions", asOfParam ?? null],
+    userId === null ? null : SWR_KEYS.userSubscriptions(userId, asOfParam),
     async () =>
       unwrap(
         await api.GET("/users/{user_id}/subscriptions", {
