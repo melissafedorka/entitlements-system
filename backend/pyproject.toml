@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
     "fastapi[standard]>=0.165.0",
+    "pydantic[email]>=2.14.4",
 ]
 
 [tool.uv]
