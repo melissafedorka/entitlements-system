@@ -19,7 +19,7 @@ export function Navbar() {
       <AnimatedThemeToggler
         theme={resolvedTheme === "dark" ? "dark" : "light"}
         onThemeChange={setTheme}
-        className="flex size-9 items-center justify-center rounded-full border transition-colors hover:border-foreground/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-4"
+        className="flex size-9 items-center cursor-pointer justify-center rounded-full border transition-colors hover:border-foreground/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-4"
       />
     </header>
   );

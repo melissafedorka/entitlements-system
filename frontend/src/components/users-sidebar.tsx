@@ -1,0 +1,86 @@
+"use client";
+
+import { Fragment } from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemSeparator,
+  ItemTitle,
+} from "@/components/ui/item";
+import { useUsers } from "@/hooks/use-users";
+
+const SKELETON_COUNT = 5;
+
+function UserRowSkeleton() {
+  return (
+    <Item className="rounded-none px-6" aria-hidden>
+      <ItemMedia className="w-5">
+        <Skeleton className="h-4 w-5 rounded-lg" />
+      </ItemMedia>
+      <ItemContent className="gap-2">
+        <Skeleton className="h-4 w-32 rounded-lg" />
+        <Skeleton className="h-3 w-44 rounded-lg" />
+      </ItemContent>
+    </Item>
+  );
+}
+
+export function UsersSidebar() {
+  const { data: users, error, isLoading } = useUsers();
+
+  return (
+    <aside className="flex w-80 flex-col border-r bg-sidebar">
+      <h2 className="text-xl px-6 py-3 font-semibold tracking-tight border-b border-foreground/70">
+        Subscribers
+      </h2>
+
+      <ScrollArea className="min-h-0 flex-1">
+        {isLoading &&
+          [...new Array(SKELETON_COUNT).keys()].map((i) => (
+            <UserRowSkeleton key={i} />
+          ))}
+
+        {error && (
+          <p className="px-6 py-3 font-heading text-sm italic text-destructive">
+            The index couldn&apos;t be loaded: {error.message}
+          </p>
+        )}
+
+        {users?.length === 0 && (
+          <p className="px-6 py-3 font-heading text-sm italic text-muted-foreground">
+            No subscribers on file.
+          </p>
+        )}
+
+        <ItemGroup className="gap-0">
+          {users?.map((user, i) => (
+            <Fragment key={user.id}>
+              {i > 0 && <ItemSeparator className="my-0" />}
+              <Item
+                role="listitem"
+                className="rounded-none px-6 hover:bg-accent"
+              >
+                <ItemMedia className="w-5 font-heading text-sm italic text-muted-foreground tabular-nums group-hover/item:text-brand">
+                  {String(i + 1).padStart(2, "0")}
+                </ItemMedia>
+                <ItemContent className="min-w-0 gap-0.5">
+                  <ItemTitle className="w-full font-heading text-base">
+                    <span className="truncate">{user.name}</span>
+                  </ItemTitle>
+                  <ItemDescription className="truncate text-xs">
+                    {user.email}
+                  </ItemDescription>
+                </ItemContent>
+              </Item>
+            </Fragment>
+          ))}
+        </ItemGroup>
+      </ScrollArea>
+    </aside>
+  );
+}
