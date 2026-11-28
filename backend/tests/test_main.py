@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import count
 
 import pytest
@@ -6,12 +6,14 @@ from fastapi import status
 from fastapi.testclient import TestClient
 
 from app import db
+from app.datetime import utcnow
 from app.enums import FeatureCode, ProductCode, SubscriptionStatus
 from app.main import app
 
 client = TestClient(app)
 
 ALL_FEATURES = {FeatureCode.WEB_ACCESS, FeatureCode.PRINT_DELIVERY, FeatureCode.AD_FREE}
+ONE_HOUR_FROM_NOW = timedelta(hours=1)
 
 
 @pytest.fixture(autouse=True)
@@ -40,6 +42,17 @@ def features(user_id: int, at: datetime | None = None) -> set[str]:
     res = client.get(f"/users/{user_id}/entitlements", params=params)
     assert res.status_code == status.HTTP_200_OK
     return set(res.json()["features"])
+
+
+def statuses(user_id: int, at: datetime | None = None) -> dict[int, str]:
+    params = {"at": at.isoformat()} if at else {}
+    res = client.get(f"/users/{user_id}/subscriptions", params=params)
+    assert res.status_code == status.HTTP_200_OK, res.text
+    return {s["id"]: s["status"] for s in res.json()}
+
+
+def revoke(subscription_id: int):
+    return client.post(f"/subscriptions/{subscription_id}/revoke")
 
 
 def test_create_and_get_user():
@@ -117,3 +130,70 @@ def test_multiple_products_union_their_features():
     subscribe(user["id"], ProductCode.DIGITAL)
     subscribe(user["id"], ProductCode.PRINT)
     assert features(user["id"]) == {FeatureCode.WEB_ACCESS, FeatureCode.PRINT_DELIVERY}
+
+
+def test_subscription_expires_at_ends_at():
+    user = make_user()
+    ends_at = utcnow() + ONE_HOUR_FROM_NOW
+    sub = subscribe(user["id"], ProductCode.PREMIUM, ends_at)
+
+    assert features(user["id"], ends_at - timedelta(seconds=1)) == ALL_FEATURES
+    assert features(user["id"], ends_at + ONE_HOUR_FROM_NOW) == set()
+    assert statuses(user["id"], ends_at + ONE_HOUR_FROM_NOW)[sub["id"]] == SubscriptionStatus.EXPIRED
+
+
+def test_expired_product_falls_back_to_remaining_one():
+    user = make_user()
+    subscribe(user["id"], ProductCode.PRINT)
+    subscribe(user["id"], ProductCode.PREMIUM, utcnow() + ONE_HOUR_FROM_NOW)
+    assert features(user["id"], utcnow() + 2 * ONE_HOUR_FROM_NOW) == {FeatureCode.WEB_ACCESS, FeatureCode.PRINT_DELIVERY}
+
+
+def test_revoke_removes_access_now():
+    user = make_user()
+    sub = subscribe(user["id"], ProductCode.PREMIUM)
+
+    res = revoke(sub["id"])
+    assert res.status_code == status.HTTP_200_OK
+    assert res.json()["status"] == SubscriptionStatus.REVOKED
+    assert res.json()["revoked_at"] is not None
+
+    assert features(user["id"]) == set()
+    assert statuses(user["id"])[sub["id"]] == SubscriptionStatus.REVOKED
+
+
+def test_revoked_subscription_was_active_before_revocation():
+    user = make_user()
+    sub = subscribe(user["id"], ProductCode.PRINT)
+    revoke(sub["id"])
+    statuses_raw = client.get(f"/users/{user['id']}/subscriptions").json()
+    
+    revoked_at = datetime.fromisoformat(statuses_raw[0]["revoked_at"])
+    assert features(user["id"], at=revoked_at - timedelta(microseconds=1)) == {
+        FeatureCode.WEB_ACCESS,
+        FeatureCode.PRINT_DELIVERY,
+    }
+
+
+def test_revoking_one_product_keeps_the_other():
+    user = make_user()
+    subscribe(user["id"], ProductCode.PRINT)
+    premium = subscribe(user["id"], ProductCode.PREMIUM)
+    revoke(premium["id"])
+    assert features(user["id"]) == {FeatureCode.WEB_ACCESS, FeatureCode.PRINT_DELIVERY}
+
+
+def test_revoked_wins_over_expired():
+    user = make_user()
+    ends_at = utcnow() + ONE_HOUR_FROM_NOW
+    sub = subscribe(user["id"], ProductCode.DIGITAL, ends_at)
+    revoke(sub["id"])
+    assert statuses(user["id"], ends_at + ONE_HOUR_FROM_NOW)[sub["id"]] == SubscriptionStatus.REVOKED
+
+
+def test_subscription_is_scheduled_before_it_starts():
+    user = make_user()
+    sub = subscribe(user["id"], ProductCode.PRINT)
+    before = utcnow() - ONE_HOUR_FROM_NOW
+    assert statuses(user["id"], before)[sub["id"]] == SubscriptionStatus.SCHEDULED
+    assert features(user["id"], before) == set()
