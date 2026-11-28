@@ -81,7 +81,7 @@ export function ViewingDatePicker() {
           }
         >
           <HugeiconsIcon icon={Clock01Icon} className="size-4" />
-          <span className="hidden text-[0.6875rem] font-semibold uppercase tracking-[0.2em] opacity-70 md:inline">
+          <span className="hidden text-[0.6875rem] font-semibold uppercase tracking-widest mt-0.5 opacity-70 md:inline">
             Viewing
           </span>
           <span className="font-medium tabular-nums">
@@ -93,8 +93,7 @@ export function ViewingDatePicker() {
           <PopoverHeader>
             <PopoverTitle>Viewing date</PopoverTitle>
             <PopoverDescription>
-              See subscriptions and entitlements as they stand on
-              another day.
+              See subscriptions and entitlements as they stand on another day
             </PopoverDescription>
           </PopoverHeader>
 
