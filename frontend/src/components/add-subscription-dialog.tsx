@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { addMonths, addWeeks, addYears, endOfDay, startOfDay } from "date-fns";
+import { endOfDay, startOfDay } from "date-fns";
 import { Add01Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useSubscriptionMutations } from "@/hooks/use-subscription-mutations";
+import {
+  DATE_PRESET_KEYS,
+  DATE_PRESETS,
+  type DatePreset,
+} from "@/lib/date-presets";
 import { formatDate } from "@/lib/datetime";
 import { ProductCode } from "@/types";
 
@@ -38,30 +43,15 @@ const PRODUCT_ITEMS = Object.values(ProductCode).map((value) => ({
   label: value.charAt(0).toUpperCase() + value.slice(1),
 }));
 
-const DURATIONS = {
-  none: { label: "No end date", end: () => undefined },
-  week: { label: "1 week", end: (from: Date) => addWeeks(from, 1) },
-  month: { label: "1 month", end: (from: Date) => addMonths(from, 1) },
-  quarter: { label: "3 months", end: (from: Date) => addMonths(from, 3) },
-  half: { label: "6 months", end: (from: Date) => addMonths(from, 6) },
-  year: { label: "1 year", end: (from: Date) => addYears(from, 1) },
-  custom: { label: "Custom date", end: () => undefined },
-} satisfies Record<
-  string,
-  { label: string; end: (from: Date) => Date | undefined }
->;
-
-type Duration = keyof typeof DURATIONS;
-
-const DURATION_ITEMS = (Object.keys(DURATIONS) as Duration[]).map((value) => ({
+const DURATION_ITEMS = DATE_PRESET_KEYS.map((value) => ({
   value,
-  label: DURATIONS[value].label,
+  label: DATE_PRESETS[value].label,
 }));
 
-function resolveEndDate(duration: Duration, customDate: Date | undefined) {
+function resolveEndDate(duration: DatePreset, customDate: Date | undefined) {
   return duration === "custom"
     ? customDate
-    : DURATIONS[duration].end(new Date());
+    : DATE_PRESETS[duration].end(new Date());
 }
 
 function ProductSelect({
@@ -141,8 +131,8 @@ function DurationField({
   customDate,
   onCustomDateChange,
 }: {
-  duration: Duration;
-  onDurationChange: (value: Duration) => void;
+  duration: DatePreset;
+  onDurationChange: (value: DatePreset) => void;
   customDate: Date | undefined;
   onCustomDateChange: (value: Date | undefined) => void;
 }) {
@@ -188,7 +178,7 @@ export function AddSubscriptionDialog({ userId }: { userId: number }) {
   const { addSubscription } = useSubscriptionMutations(userId);
   const [open, setOpen] = useState(false);
   const [product, setProduct] = useState<ProductCode>(ProductCode.digital);
-  const [duration, setDuration] = useState<Duration>("none");
+  const [duration, setDuration] = useState<DatePreset>("none");
   const [customDate, setCustomDate] = useState<Date | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -1,0 +1,18 @@
+import { addMonths, addWeeks, addYears } from "date-fns";
+
+export const DATE_PRESETS = {
+  none: { label: "No end date", end: () => undefined },
+  week: { label: "1 week", end: (from: Date) => addWeeks(from, 1) },
+  month: { label: "1 month", end: (from: Date) => addMonths(from, 1) },
+  quarter: { label: "3 months", end: (from: Date) => addMonths(from, 3) },
+  half: { label: "6 months", end: (from: Date) => addMonths(from, 6) },
+  year: { label: "1 year", end: (from: Date) => addYears(from, 1) },
+  custom: { label: "Custom date", end: () => undefined },
+} satisfies Record<
+  string,
+  { label: string; end: (from: Date) => Date | undefined }
+>;
+
+export type DatePreset = keyof typeof DATE_PRESETS;
+
+export const DATE_PRESET_KEYS = Object.keys(DATE_PRESETS) as DatePreset[];
