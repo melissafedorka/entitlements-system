@@ -142,7 +142,7 @@ export function ArticlePreview({ userId }: { userId: number }) {
     : ARTICLE.paragraphs.slice(0, 1);
 
   return (
-    <div className="w-full max-w-2xl shrink-0">
+    <div className="w-full max-w-xl shrink-0">
       <h3 className="text-2xl font-semibold tracking-tight border-b border-foreground/70 pb-2">
         Reader preview
       </h3>

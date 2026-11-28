@@ -25,45 +25,37 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { useUsers } from "@/hooks/use-users";
+import { USER_STATUSES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { SubscriptionStatus, type UserRead } from "@/types";
+import { Badge } from "@/components/ui/badge";
 
 const SKELETON_COUNT = 5;
 
-const GROUP_ORDER = [
-  SubscriptionStatus.active,
-  SubscriptionStatus.scheduled,
-  SubscriptionStatus.expired,
-  SubscriptionStatus.revoked,
-  null,
-];
-
-type StatusGroup = (typeof GROUP_ORDER)[number];
 type Filter = "all" | SubscriptionStatus | "none";
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: SubscriptionStatus.active, label: "Active" },
-  { value: SubscriptionStatus.scheduled, label: "Scheduled" },
-  { value: SubscriptionStatus.expired, label: "Expired" },
-  { value: SubscriptionStatus.revoked, label: "Revoked" },
-  { value: "none", label: "No plan" },
-];
-
-function filterFor(status: StatusGroup): Filter {
+function filterFor(status: SubscriptionStatus | null): Filter {
   return status ?? "none";
 }
 
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: "all", label: "All" },
+  ...USER_STATUSES.map(({ status, label }) => ({
+    value: filterFor(status),
+    label,
+  })),
+];
+
 function CountBadge({ count }: { count: number }) {
   return (
-    <span className="min-w-6 self-center rounded-full bg-muted px-1.5 text-center text-[0.6875rem] leading-4 font-medium text-muted-foreground tabular-nums">
+    <Badge variant="outline" className="tabular-nums w-5.5 text-[0.6rem]">
       {count}
-    </span>
+    </Badge>
   );
 }
 
 function groupByStatus(users: UserRead[]) {
-  return GROUP_ORDER.map((status) => ({
+  return USER_STATUSES.map(({ status }) => ({
     status,
     filter: filterFor(status),
     users: users
@@ -117,25 +109,29 @@ export function UsersSidebar({
   return (
     <aside className="flex w-72 shrink-0 flex-col border-r bg-sidebar">
       <div className="flex items-center justify-between bg-secondary py-3 pr-4 pl-6">
-        <div className="flex items-baseline gap-2">
-          <h2 className="text-xl font-semibold tracking-tight">Users</h2>
-          {users && (
-            <span className="rounded-full bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
-              {users.length}
-            </span>
-          )}
+        <div className="flex flex-col">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-semibold tracking-tight">Users</h2>
+            {users && (
+              <span className="rounded-full bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+                {users.length}
+              </span>
+            )}
+          </div>
+          <p className="font-heading text-xs italic text-muted-foreground">
+            Manage user details
+          </p>
         </div>
         <AddUserDialog onCreated={onSelect} />
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 border-b px-4 py-3">
+      <div className="flex items-center gap-2  border-b px-4 py-3">
         <div className="relative min-w-0 flex-1">
           <HugeiconsIcon
             icon={Search01Icon}
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
-            type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search"
@@ -192,13 +188,13 @@ export function UsersSidebar({
 
         {users?.length === 0 && (
           <p className="px-6 py-3 font-heading text-sm italic text-muted-foreground">
-            No users yet.
+            No users yet
           </p>
         )}
 
         {users && users.length > 0 && visibleUsers.length === 0 && (
           <p className="px-6 py-3 font-heading text-sm italic text-muted-foreground">
-            No users match.
+            No users match
           </p>
         )}
 

@@ -1,17 +1,18 @@
 import { useUserEntitlements } from "@/hooks/use-user-entitlements";
 import { useUserSubscriptions } from "@/hooks/use-user-subscriptions";
-import { useUsers } from "@/hooks/use-users";
 import { api, unwrap } from "@/lib/api";
+import { isUsersListKey } from "@/lib/swr-keys";
+import { useSWRConfig } from "swr";
 import type { SubscriptionCreate, SubscriptionRead } from "@/types";
 
 export function useSubscriptionMutations(userId: number) {
-  const users = useUsers();
+  const { mutate } = useSWRConfig();
   const subscriptions = useUserSubscriptions(userId);
   const entitlements = useUserEntitlements(userId);
 
   async function refresh() {
     await Promise.all([
-      users.mutate(),
+      mutate(isUsersListKey),
       subscriptions.mutate(),
       entitlements.mutate(),
     ]);
