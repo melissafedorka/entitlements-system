@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
+import { AddUserDialog } from "@/components/add-user-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SubscriptionStatusBadge } from "@/components/subscription-status-badge";
@@ -46,9 +47,10 @@ export function UsersSidebar({
 
   return (
     <aside className="flex w-80 flex-col border-r bg-sidebar">
-      <h2 className="text-xl px-6 py-3 font-semibold tracking-tight border-b border-foreground/70">
-        Users
-      </h2>
+      <div className="flex items-center justify-between border-b border-foreground/70 py-3 pr-4 pl-6">
+        <h2 className="text-xl font-semibold tracking-tight">Users</h2>
+        <AddUserDialog onCreated={onSelect} />
+      </div>
 
       <ScrollArea className="min-h-0 flex-1">
         {isLoading &&
