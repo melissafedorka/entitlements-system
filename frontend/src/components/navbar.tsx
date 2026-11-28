@@ -13,7 +13,7 @@ export function Navbar() {
           Entitlements
         </h1>
         <span className="hidden text-[0.7rem] font-semibold uppercase tracking-widest text-brand sm:inline">
-          Subscriber Admin
+          Subscription Admin
         </span>
       </div>
       <AnimatedThemeToggler
