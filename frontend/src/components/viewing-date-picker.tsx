@@ -58,17 +58,24 @@ export function ViewingDatePicker() {
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div
+      className={cn(
+        "flex h-9 items-center rounded-full border text-sm transition-colors",
+        isPreviewing
+          ? "border-brand/40 bg-brand/10 text-brand"
+          : "hover:border-foreground/40",
+      )}
+    >
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger
           render={
             <button
               type="button"
               className={cn(
-                "flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                "flex h-full cursor-pointer items-center gap-2 rounded-full px-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 isPreviewing
-                  ? "border-brand/40 bg-brand/10 text-brand hover:bg-brand/15"
-                  : "hover:border-foreground/40 hover:bg-accent",
+                  ? "rounded-r-none pr-2.5 hover:bg-brand/15"
+                  : "hover:bg-accent",
               )}
             />
           }
@@ -133,16 +140,14 @@ export function ViewingDatePicker() {
       </Popover>
 
       {isPreviewing && (
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="icon-sm"
           aria-label="Back to today"
           onClick={() => setViewingDate(undefined)}
-          className="text-brand hover:text-brand"
+          className="flex h-full cursor-pointer items-center rounded-r-full border-l border-brand/30 pr-3 pl-2.5 transition-colors hover:bg-brand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <HugeiconsIcon icon={Cancel01Icon} />
-        </Button>
+          <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
+        </button>
       )}
     </div>
   );
