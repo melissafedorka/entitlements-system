@@ -2,6 +2,10 @@
 
 An admin app for users, subscriptions and entitlements.
 
+**Live demo:** <https://entitlements-system.vercel.app/>
+
+> The demo's backend runs on a free tier that sleeps when idle, so the first load can take up to a minute. Its data resets to the seed data whenever it restarts.
+
 - **backend/**: FastAPI with an in-memory database that is seeded on startup. Runs on port `8000`.
 - **frontend/**: Next.js admin UI. Runs on port `3000` and proxies `/api/*` to the backend.
 
@@ -63,6 +67,13 @@ By default the frontend proxies `/api/*` to `http://localhost:8000`, so the back
 
 ```bash
 API_URL=https://my-backend.example.com npm run build && npm run start
+```
+
+To run the tests (Vitest):
+
+```bash
+npm test             # run once
+npm run test:watch   # re-run on change
 ```
 
 If you change the backend's API, regenerate the frontend types while the backend is running:
