@@ -165,6 +165,7 @@ export interface components {
             email: string;
             /** Name */
             name: string;
+            subscription_status?: components["schemas"]["SubscriptionStatus"] | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -190,7 +191,9 @@ export type $defs = Record<string, never>;
 export interface operations {
     list_users_users_get: {
         parameters: {
-            query?: never;
+            query?: {
+                as_of?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -204,6 +207,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -243,7 +255,9 @@ export interface operations {
     };
     get_user_users__user_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                as_of?: string | null;
+            };
             header?: never;
             path: {
                 user_id: number;

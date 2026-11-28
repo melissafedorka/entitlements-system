@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SubscriptionStatusBadge } from "@/components/subscription-status-badge";
 import {
   Item,
   ItemContent,
@@ -25,6 +26,9 @@ function UserRowSkeleton() {
       <ItemContent className="gap-2">
         <Skeleton className="h-4 w-32 rounded-lg" />
         <Skeleton className="h-3 w-44 rounded-lg" />
+      </ItemContent>
+      <ItemContent>
+        <Skeleton className="h-5 w-14 rounded-sm" />
       </ItemContent>
     </Item>
   );
@@ -75,6 +79,9 @@ export function UsersSidebar() {
                   <ItemDescription className="truncate text-xs">
                     {user.email}
                   </ItemDescription>
+                </ItemContent>
+                <ItemContent>
+                  <SubscriptionStatusBadge status={user.subscription_status} />
                 </ItemContent>
               </Item>
             </Fragment>

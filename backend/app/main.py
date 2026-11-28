@@ -55,6 +55,22 @@ def to_subscription_read(row: dict, as_of: datetime) -> SubscriptionRead:
     )
 
 
+def summarize_subscription_status(user_id: int, as_of: datetime) -> Optional[SubscriptionStatus]:
+    statuses = []
+    for row in db.list_subscriptions(user_id):
+        statuses.append(to_subscription_read(row, as_of).status)
+    if not statuses:
+        return None
+    for status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.SCHEDULED):
+        if status in statuses:
+            return status
+    return statuses[-1]
+
+
+def to_user_read(user: dict, as_of: datetime) -> UserRead:
+    return UserRead(**user, subscription_status=summarize_subscription_status(user["id"], as_of))
+
+
 def require_user(user_id: int) -> dict:
     user = db.get_user(user_id)
     if user is None:
@@ -66,17 +82,18 @@ def require_user(user_id: int) -> dict:
 def create_user(body: UserCreate):
     if db.get_user_by_email(body.email) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already exists")
-    return db.create_user(body.email, body.name)
+    return to_user_read(db.create_user(body.email, body.name), utcnow())
 
 
 @app.get("/users", response_model=list[UserRead])
-def list_users():
-    return db.list_users()
+def list_users(as_of: Optional[AwareDatetime] = Query(None)):
+    as_of = as_of or utcnow()
+    return [to_user_read(user, as_of) for user in db.list_users()]
 
 
 @app.get("/users/{user_id}", response_model=UserRead)
-def get_user(user_id: int):
-    return require_user(user_id)
+def get_user(user_id: int, as_of: Optional[AwareDatetime] = Query(None)):
+    return to_user_read(require_user(user_id), as_of or utcnow())
 
 
 @app.post(
