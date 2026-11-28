@@ -30,22 +30,22 @@ def make_user(email: str = "user@example.com", name: str = "User") -> dict:
     return res.json()
 
 
-def subscribe(user_id: int, product: ProductCode, ends_at: datetime | None = None) -> dict:
-    body = {"product_code": product, "ends_at": ends_at.isoformat() if ends_at else None}
+def subscribe(user_id: int, product: ProductCode, expires_at: datetime | None = None) -> dict:
+    body = {"product_code": product, "expires_at": expires_at.isoformat() if expires_at else None}
     res = client.post(f"/users/{user_id}/subscriptions", json=body)
     assert res.status_code == status.HTTP_201_CREATED, res.text
     return res.json()
 
 
-def features(user_id: int, at: datetime | None = None) -> set[str]:
-    params = {"at": at.isoformat()} if at else {}
+def features(user_id: int, as_of: datetime | None = None) -> set[str]:
+    params = {"as_of": as_of.isoformat()} if as_of else {}
     res = client.get(f"/users/{user_id}/entitlements", params=params)
     assert res.status_code == status.HTTP_200_OK
     return set(res.json()["features"])
 
 
-def statuses(user_id: int, at: datetime | None = None) -> dict[int, str]:
-    params = {"at": at.isoformat()} if at else {}
+def statuses(user_id: int, as_of: datetime | None = None) -> dict[int, str]:
+    params = {"as_of": as_of.isoformat()} if as_of else {}
     res = client.get(f"/users/{user_id}/subscriptions", params=params)
     assert res.status_code == status.HTTP_200_OK, res.text
     return {s["id"]: s["status"] for s in res.json()}
@@ -82,7 +82,7 @@ def test_create_subscription_returns_active():
     sub = subscribe(user["id"], ProductCode.PRINT)
     assert sub["product_code"] == ProductCode.PRINT
     assert sub["status"] == SubscriptionStatus.ACTIVE
-    assert sub["ends_at"] is None
+    assert sub["expires_at"] is None
     assert sub["revoked_at"] is None
 
 
@@ -101,7 +101,7 @@ def test_create_subscription_requires_timezone_on_ends_at():
     user = make_user()
     res = client.post(
         f"/users/{user['id']}/subscriptions",
-        json={"product_code": ProductCode.PRINT, "ends_at": "2030-01-01T00:00:00"},
+        json={"product_code": ProductCode.PRINT, "expires_at": "2030-01-01T00:00:00"},
     )
     assert res.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
@@ -134,12 +134,12 @@ def test_multiple_products_union_their_features():
 
 def test_subscription_expires_at_ends_at():
     user = make_user()
-    ends_at = utcnow() + ONE_HOUR_FROM_NOW
-    sub = subscribe(user["id"], ProductCode.PREMIUM, ends_at)
+    expires_at = utcnow() + ONE_HOUR_FROM_NOW
+    sub = subscribe(user["id"], ProductCode.PREMIUM, expires_at)
 
-    assert features(user["id"], ends_at - timedelta(seconds=1)) == ALL_FEATURES
-    assert features(user["id"], ends_at + ONE_HOUR_FROM_NOW) == set()
-    assert statuses(user["id"], ends_at + ONE_HOUR_FROM_NOW)[sub["id"]] == SubscriptionStatus.EXPIRED
+    assert features(user["id"], expires_at - timedelta(seconds=1)) == ALL_FEATURES
+    assert features(user["id"], expires_at + ONE_HOUR_FROM_NOW) == set()
+    assert statuses(user["id"], expires_at + ONE_HOUR_FROM_NOW)[sub["id"]] == SubscriptionStatus.EXPIRED
 
 
 def test_expired_product_falls_back_to_remaining_one():
@@ -169,7 +169,7 @@ def test_revoked_subscription_was_active_before_revocation():
     statuses_raw = client.get(f"/users/{user['id']}/subscriptions").json()
     
     revoked_at = datetime.fromisoformat(statuses_raw[0]["revoked_at"])
-    assert features(user["id"], at=revoked_at - timedelta(microseconds=1)) == {
+    assert features(user["id"], revoked_at - timedelta(microseconds=1)) == {
         FeatureCode.WEB_ACCESS,
         FeatureCode.PRINT_DELIVERY,
     }
@@ -185,10 +185,10 @@ def test_revoking_one_product_keeps_the_other():
 
 def test_revoked_wins_over_expired():
     user = make_user()
-    ends_at = utcnow() + ONE_HOUR_FROM_NOW
-    sub = subscribe(user["id"], ProductCode.DIGITAL, ends_at)
+    expires_at = utcnow() + ONE_HOUR_FROM_NOW
+    sub = subscribe(user["id"], ProductCode.DIGITAL, expires_at)
     revoke(sub["id"])
-    assert statuses(user["id"], ends_at + ONE_HOUR_FROM_NOW)[sub["id"]] == SubscriptionStatus.REVOKED
+    assert statuses(user["id"], expires_at + ONE_HOUR_FROM_NOW)[sub["id"]] == SubscriptionStatus.REVOKED
 
 
 def test_subscription_is_scheduled_before_it_starts():

@@ -120,8 +120,8 @@ export interface components {
         /** SubscriptionCreate */
         SubscriptionCreate: {
             product_code: components["schemas"]["ProductCode"];
-            /** Ends At */
-            ends_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
         };
         /** SubscriptionRead */
         SubscriptionRead: {
@@ -133,8 +133,8 @@ export interface components {
              * Format: date-time
              */
             starts_at: string;
-            /** Ends At */
-            ends_at: string | null;
+            /** Expires At */
+            expires_at: string | null;
             /** Revoked At */
             revoked_at: string | null;
             status: components["schemas"]["SubscriptionStatus"];
@@ -275,7 +275,7 @@ export interface operations {
     list_subscriptions_users__user_id__subscriptions_get: {
         parameters: {
             query?: {
-                at?: string | null;
+                as_of?: string | null;
             };
             header?: never;
             path: {
@@ -374,7 +374,7 @@ export interface operations {
     get_entitlements_users__user_id__entitlements_get: {
         parameters: {
             query?: {
-                at?: string | null;
+                as_of?: string | null;
             };
             header?: never;
             path: {

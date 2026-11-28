@@ -45,14 +45,14 @@ def create_user(email: str, name: str) -> dict:
 
 
 def create_subscription(
-    user_id: int, product_code: str, starts_at: datetime, ends_at: Optional[datetime]
+    user_id: int, product_code: str, starts_at: datetime, expires_at: Optional[datetime]
 ) -> dict:
     sub = {
         "id": next(_subscription_ids),
         "user_id": user_id,
         "product_code": product_code,
         "starts_at": starts_at,
-        "ends_at": ends_at,
+        "expires_at": expires_at,
         "revoked_at": None,
     }
     _subscriptions[sub["id"]] = sub

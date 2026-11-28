@@ -10,7 +10,7 @@ class UserCreate(BaseModel):
 
 class SubscriptionCreate(BaseModel):
     product_code: ProductCode
-    ends_at: Optional[AwareDatetime] = None
+    expires_at: Optional[AwareDatetime] = None
 
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -26,7 +26,7 @@ class SubscriptionRead(BaseModel):
     id: int
     product_code: ProductCode
     starts_at: AwareDatetime
-    ends_at: Optional[AwareDatetime]
+    expires_at: Optional[AwareDatetime]
     revoked_at: Optional[AwareDatetime]
     status: SubscriptionStatus
 

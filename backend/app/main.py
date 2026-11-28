@@ -29,21 +29,21 @@ app.add_middleware(
 
 
 def compute_status(
-    starts_at: datetime, ends_at: Optional[datetime], revoked_at: Optional[datetime], at: datetime
+    starts_at: datetime, expires_at: Optional[datetime], revoked_at: Optional[datetime], as_of: datetime
 ) -> SubscriptionStatus:
-    if revoked_at is not None and revoked_at <= at:
+    if revoked_at is not None and revoked_at <= as_of:
         return SubscriptionStatus.REVOKED
-    if starts_at > at:
+    if starts_at > as_of:
         return SubscriptionStatus.SCHEDULED
-    if ends_at is not None and ends_at <= at:
+    if expires_at is not None and expires_at <= as_of:
         return SubscriptionStatus.EXPIRED
     return SubscriptionStatus.ACTIVE
 
 
-def to_subscription_read(row: dict, at: datetime) -> SubscriptionRead:
+def to_subscription_read(row: dict, as_of: datetime) -> SubscriptionRead:
     return SubscriptionRead(
         **row,
-        status=compute_status(row["starts_at"], row["ends_at"], row["revoked_at"], at),
+        status=compute_status(row["starts_at"], row["expires_at"], row["revoked_at"], as_of),
     )
 
 
@@ -79,17 +79,17 @@ def get_user(user_id: int):
 def create_subscription(user_id: int, body: SubscriptionCreate):
     require_user(user_id)
     now = utcnow()
-    row = db.create_subscription(user_id, body.product_code.value, now, body.ends_at)
+    row = db.create_subscription(user_id, body.product_code.value, now, body.expires_at)
     return to_subscription_read(row, now)
 
 
 @app.get("/users/{user_id}/subscriptions", response_model=list[SubscriptionRead])
-def list_subscriptions(user_id: int, at: Optional[AwareDatetime] = Query(None)):
+def list_subscriptions(user_id: int, as_of: Optional[AwareDatetime] = Query(None)):
     require_user(user_id)
-    at = at or utcnow()
+    as_of = as_of or utcnow()
     subscriptions = []
     for row in db.list_subscriptions(user_id):
-        subscriptions.append(to_subscription_read(row, at))
+        subscriptions.append(to_subscription_read(row, as_of))
     return subscriptions
 
 
@@ -102,17 +102,17 @@ def revoke_subscription(subscription_id: int):
         raise HTTPException(status.HTTP_409_CONFLICT, "Subscription already revoked")
     now = utcnow()
     updated = db.set_revoked_at(subscription_id, now)
-    return to_subscription_read(updated, at=now)
+    return to_subscription_read(updated, as_of=now)
 
 
 @app.get("/users/{user_id}/entitlements", response_model=EntitlementsRead)
-def get_entitlements(user_id: int, at: Optional[AwareDatetime] = Query(None)):
+def get_entitlements(user_id: int, as_of: Optional[AwareDatetime] = Query(None)):
     require_user(user_id)
-    at = at or utcnow()
+    as_of = as_of or utcnow()
 
     active_products: set[str] = set()
     for row in db.list_subscriptions(user_id):
-        subscription = to_subscription_read(row, at)
+        subscription = to_subscription_read(row, as_of)
         if subscription.status == SubscriptionStatus.ACTIVE:
             active_products.add(subscription.product_code.value)
     features = db.get_feature_codes_for_products(active_products) if active_products else set()
