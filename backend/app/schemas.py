@@ -1,23 +1,8 @@
-from enum import Enum
 from typing import Optional
 from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr
 
-class FeatureCode(str, Enum):
-    AD_FREE = "ad_free"
-    PRINT_DELIVERY = "print_delivery"
-    WEB_ACCESS = "web_access"
+from .enums import FeatureCode, ProductCode, SubscriptionStatus
 
-
-class SubscriptionStatus(str, Enum):
-    ACTIVE = "active"
-    EXPIRED = "expired"
-    REVOKED = "revoked"
-    SCHEDULED = "scheduled"
-
-class ProductCode(str, Enum):
-    DIGITAL = "digital"
-    PREMIUM = "premium"
-    PRINT = "print"
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -32,6 +17,7 @@ class UserRead(BaseModel):
 
     id: int
     email: EmailStr
+    name: str
 
 
 class SubscriptionRead(BaseModel):
