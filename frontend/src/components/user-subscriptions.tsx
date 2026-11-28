@@ -31,8 +31,8 @@ export function UserSubscriptions({ userId }: { userId: number }) {
   const rows = sortByDate(subscriptions ?? []);
 
   return (
-    <div className="mt-5 max-w-3xl">
-      <h3 className="border-b border-foreground/70 pb-2 text-2xl font-semibold tracking-tight">
+    <div className="min-w-0 flex-1">
+      <h3 className="text-2xl font-semibold tracking-tight border-b border-foreground/70 pb-2">
         Subscriptions
       </h3>
 
@@ -49,56 +49,58 @@ export function UserSubscriptions({ userId }: { userId: number }) {
       )}
 
       {(isLoading || rows.length > 0) && (
-        <Table className="mt-2">
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              {TABLE_COLUMNS.map((label) => (
-                <TableHead
-                  key={label}
-                  className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground"
-                >
-                  {label}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading &&
-              [...new Array(SKELETON_ROWS).keys()].map((i) => (
-                <TableRow key={i}>
-                  <TableCell>
-                    <Skeleton className="h-4 w-20 rounded-sm" />
+        <div className="mt-4 overflow-hidden rounded-sm border bg-card shadow-sm">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50">
+                {TABLE_COLUMNS.map((label) => (
+                  <TableHead
+                    key={label}
+                    className="px-3 text-[0.6875rem] font-semibold uppercase tracking-widest text-muted-foreground"
+                  >
+                    {label}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading &&
+                [...new Array(SKELETON_ROWS).keys()].map((index) => (
+                  <TableRow key={index}>
+                    <TableCell>
+                      <Skeleton className="h-4 w-20 rounded-sm" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-5 w-16 rounded-sm" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-24 rounded-sm" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-24 rounded-sm" />
+                    </TableCell>
+                  </TableRow>
+                ))}
+
+              {rows.map((subscription) => (
+                <TableRow key={subscription.id}>
+                  <TableCell className="font-heading text-base capitalize">
+                    {subscription.product_code}
                   </TableCell>
                   <TableCell>
-                    <Skeleton className="h-5 w-16 rounded-sm" />
+                    <SubscriptionStatusBadge status={subscription.status} />
                   </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-24 rounded-sm" />
+                  <TableCell className="tabular-nums">
+                    {formatDate(subscription.starts_at)}
                   </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-24 rounded-sm" />
+                  <TableCell className="tabular-nums text-muted-foreground">
+                    {endDate(subscription)}
                   </TableCell>
                 </TableRow>
               ))}
-
-            {rows.map((sub) => (
-              <TableRow key={sub.id}>
-                <TableCell className="font-heading text-base capitalize">
-                  {sub.product_code}
-                </TableCell>
-                <TableCell>
-                  <SubscriptionStatusBadge status={sub.status} />
-                </TableCell>
-                <TableCell className="tabular-nums">
-                  {formatDate(sub.starts_at)}
-                </TableCell>
-                <TableCell className="tabular-nums text-muted-foreground">
-                  {endDate(sub)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableBody>
+          </Table>
+        </div>
       )}
     </div>
   );

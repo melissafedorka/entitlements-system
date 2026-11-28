@@ -1,5 +1,6 @@
 "use client";
 
+import { ArticlePreview } from "@/components/article-preview";
 import { SubscriptionStatusBadge } from "@/components/subscription-status-badge";
 import { UserSubscriptions } from "@/components/user-subscriptions";
 import { useUsers } from "@/hooks/use-users";
@@ -29,14 +30,14 @@ export function UserDetail({ userId }: { userId: number | null }) {
 
   return (
     <article className="flex-1 overflow-y-auto px-10 py-8">
-      <div className="mt-2 flex flex-wrap items-center gap-4 border-b border-foreground/70 pb-4">
-        <h2 className="text-3xl font-semibold tracking-tight [font-variation-settings:'opsz'_144]">
-          {user.name}
-        </h2>
+      <header className="mb-4 flex flex-wrap items-center gap-4">
+        <h2 className="text-3xl font-semibold tracking-tight">{user.name}</h2>
         <SubscriptionStatusBadge status={user.subscription_status} />
+      </header>
+      <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
+        <UserSubscriptions userId={user.id} />
+        <ArticlePreview userId={user.id} />
       </div>
-
-      <UserSubscriptions userId={user.id} />
     </article>
   );
 }
