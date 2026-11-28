@@ -39,10 +39,8 @@ def list_users() -> list[dict]:
 
 
 def create_user(email: str, name: str) -> dict:
-    print(f"Creating user with email: {email} and name: {name}")
     user = {"id": next(_user_ids), "email": email, "name": name}
     _users[user["id"]] = user
-    print(f"User created with email: {user['email']} and name: {user['name']}")
     return dict(user)
 
 

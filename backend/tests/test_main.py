@@ -6,10 +6,12 @@ from fastapi import status
 from fastapi.testclient import TestClient
 
 from app import db
-from app.enums import ProductCode, SubscriptionStatus
+from app.enums import FeatureCode, ProductCode, SubscriptionStatus
 from app.main import app
 
 client = TestClient(app)
+
+ALL_FEATURES = {FeatureCode.WEB_ACCESS, FeatureCode.PRINT_DELIVERY, FeatureCode.AD_FREE}
 
 
 @pytest.fixture(autouse=True)
@@ -25,11 +27,19 @@ def make_user(email: str = "user@example.com", name: str = "User") -> dict:
     assert res.status_code == status.HTTP_201_CREATED
     return res.json()
 
+
 def subscribe(user_id: int, product: ProductCode, ends_at: datetime | None = None) -> dict:
     body = {"product_code": product, "ends_at": ends_at.isoformat() if ends_at else None}
     res = client.post(f"/users/{user_id}/subscriptions", json=body)
     assert res.status_code == status.HTTP_201_CREATED, res.text
     return res.json()
+
+
+def features(user_id: int, at: datetime | None = None) -> set[str]:
+    params = {"at": at.isoformat()} if at else {}
+    res = client.get(f"/users/{user_id}/entitlements", params=params)
+    assert res.status_code == status.HTTP_200_OK
+    return set(res.json()["features"])
 
 
 def test_create_and_get_user():
@@ -81,3 +91,29 @@ def test_create_subscription_requires_timezone_on_ends_at():
         json={"product_code": ProductCode.PRINT, "ends_at": "2030-01-01T00:00:00"},
     )
     assert res.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+def test_user_with_no_subscriptions_has_no_features():
+    user = make_user()
+    assert features(user["id"]) == set()
+    assert len(features(user["id"])) == 0
+
+@pytest.mark.parametrize(
+    "product, expected",
+    [
+        (ProductCode.DIGITAL, {FeatureCode.WEB_ACCESS}),
+        (ProductCode.PRINT, {FeatureCode.WEB_ACCESS, FeatureCode.PRINT_DELIVERY}),
+        (ProductCode.PREMIUM, ALL_FEATURES),
+    ],
+)
+def test_each_product_gives_its_features(product, expected):
+    user = make_user()
+    subscribe(user["id"], product)
+    assert features(user["id"]) == expected
+
+
+def test_multiple_products_union_their_features():
+    user = make_user()
+    subscribe(user["id"], ProductCode.DIGITAL)
+    subscribe(user["id"], ProductCode.PRINT)
+    assert features(user["id"]) == {FeatureCode.WEB_ACCESS, FeatureCode.PRINT_DELIVERY}
