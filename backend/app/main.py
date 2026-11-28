@@ -45,12 +45,8 @@ def compute_status(
 
 def to_subscription_read(row: dict, at: datetime) -> SubscriptionRead:
     return SubscriptionRead(
-        row["id"],
-        row["product_code"],
-        row["starts_at"],
-        row["ends_at"],
-        row["revoked_at"],
-        compute_status(row["starts_at"], row["ends_at"], row["revoked_at"], at),
+        **row,
+        status=compute_status(row["starts_at"], row["ends_at"], row["revoked_at"], at),
     )
 
 
