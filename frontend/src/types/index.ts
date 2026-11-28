@@ -1,10 +1,8 @@
 import type { components } from "./api";
+export { FeatureCode, ProductCode, SubscriptionStatus } from "./api";
 
 type Schemas = components["schemas"];
 
-export type ProductCode = Schemas["ProductCode"];
-export type FeatureCode = Schemas["FeatureCode"];
-export type SubscriptionStatus = Schemas["SubscriptionStatus"];
 export type UserCreate = Schemas["UserCreate"];
 export type UserRead = Schemas["UserRead"];
 export type SubscriptionCreate = Schemas["SubscriptionCreate"];

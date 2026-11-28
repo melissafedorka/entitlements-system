@@ -106,7 +106,7 @@ export interface components {
          * FeatureCode
          * @enum {string}
          */
-        FeatureCode: "web_access" | "print_delivery" | "ad_free";
+        FeatureCode: FeatureCode;
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -116,7 +116,7 @@ export interface components {
          * ProductCode
          * @enum {string}
          */
-        ProductCode: "digital" | "print" | "premium";
+        ProductCode: ProductCode;
         /** SubscriptionCreate */
         SubscriptionCreate: {
             product_code: components["schemas"]["ProductCode"];
@@ -143,7 +143,7 @@ export interface components {
          * SubscriptionStatus
          * @enum {string}
          */
-        SubscriptionStatus: "scheduled" | "active" | "expired" | "revoked";
+        SubscriptionStatus: SubscriptionStatus;
         /** UserCreate */
         UserCreate: {
             /**
@@ -418,4 +418,20 @@ export interface operations {
             };
         };
     };
+}
+export enum FeatureCode {
+    web_access = "web_access",
+    print_delivery = "print_delivery",
+    ad_free = "ad_free"
+}
+export enum ProductCode {
+    digital = "digital",
+    print = "print",
+    premium = "premium"
+}
+export enum SubscriptionStatus {
+    scheduled = "scheduled",
+    active = "active",
+    expired = "expired",
+    revoked = "revoked"
 }
