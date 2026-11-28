@@ -12,10 +12,16 @@ import {
 } from "@/components/ui/table";
 import { useUserSubscriptions } from "@/hooks/use-user-subscriptions";
 import { formatDate, sortByDate } from "@/lib/datetime";
-import type { SubscriptionRead } from "@/types";
+import { AddSubscriptionDialog } from "@/components/add-subscription-dialog";
+import { RevokeSubscriptionButton } from "@/components/revoke-subscription-button";
+import { SubscriptionStatus, type SubscriptionRead } from "@/types";
 
 const SKELETON_ROWS = 2;
 const TABLE_COLUMNS = ["Product", "Status", "Starts", "Ends"];
+const REVOCABLE_STATUSES = new Set([
+  SubscriptionStatus.active,
+  SubscriptionStatus.scheduled,
+]);
 
 function endDate(sub: SubscriptionRead) {
   return formatDate(sub.revoked_at ?? sub.expires_at) ?? "—";
@@ -32,9 +38,10 @@ export function UserSubscriptions({ userId }: { userId: number }) {
 
   return (
     <div className="min-w-0 flex-1">
-      <h3 className="text-2xl font-semibold tracking-tight border-b border-foreground/70 pb-2">
-        Subscriptions
-      </h3>
+      <div className="flex items-center justify-between gap-4 border-b border-foreground/70 pb-2">
+        <h3 className="text-2xl font-semibold tracking-tight">Subscriptions</h3>
+        <AddSubscriptionDialog userId={userId} />
+      </div>
 
       {error && (
         <p className="mt-4 font-heading text-sm italic text-destructive">
@@ -61,6 +68,9 @@ export function UserSubscriptions({ userId }: { userId: number }) {
                     {label}
                   </TableHead>
                 ))}
+                <TableHead className="px-3">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -79,11 +89,12 @@ export function UserSubscriptions({ userId }: { userId: number }) {
                     <TableCell>
                       <Skeleton className="h-4 w-24 rounded-sm" />
                     </TableCell>
+                    <TableCell />
                   </TableRow>
                 ))}
 
               {rows.map((subscription) => (
-                <TableRow key={subscription.id}>
+                <TableRow key={subscription.id} className="group/row">
                   <TableCell className="font-heading text-base capitalize">
                     {subscription.product_code}
                   </TableCell>
@@ -95,6 +106,14 @@ export function UserSubscriptions({ userId }: { userId: number }) {
                   </TableCell>
                   <TableCell className="tabular-nums text-muted-foreground">
                     {endDate(subscription)}
+                  </TableCell>
+                  <TableCell className="w-px pr-2 text-right">
+                    {REVOCABLE_STATUSES.has(subscription.status) && (
+                      <RevokeSubscriptionButton
+                        userId={userId}
+                        subscription={subscription}
+                      />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

@@ -55,7 +55,14 @@ export function AddUserDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
-        render={<Button variant="ghost" size="icon-sm" aria-label="Add user" />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Add user"
+            title="Add user"
+          />
+        }
       >
         <HugeiconsIcon icon={Add01Icon} />
       </DialogTrigger>

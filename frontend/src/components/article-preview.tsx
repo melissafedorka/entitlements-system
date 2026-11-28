@@ -7,7 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { BrowserFrame } from "@/components/browser-frame";
-import { Button } from "@/components/ui/button";
+import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUserEntitlements } from "@/hooks/use-user-entitlements";
 import { useUsers } from "@/hooks/use-users";
@@ -105,9 +105,16 @@ function PaywallNotice() {
         Get unlimited access to The Daily Ledger, starting with a digital
         subscription.
       </p>
-      <Button size="sm" className="mt-4 rounded-sm" tabIndex={-1}>
+      <ShimmerButton
+        type="button"
+        tabIndex={-1}
+        background="var(--brand)"
+        shimmerColor="var(--brand-foreground)"
+        borderRadius="0.175rem"
+        className="mx-auto mt-4 h-8 px-4 text-sm font-medium text-brand-foreground"
+      >
         See plans
-      </Button>
+      </ShimmerButton>
     </div>
   );
 }
