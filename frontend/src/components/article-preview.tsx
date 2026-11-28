@@ -19,16 +19,16 @@ import { FeatureCode } from "@/types";
 const SUNDAY_DAY_OF_WEEK = 0;
 
 const ARTICLE = {
-  section: "City",
-  headline: "Riverside park expansion clears final vote",
+  section: "D.C.",
+  headline: "Metro weighs later weekend service as ridership rebounds",
   standfirst:
-    "After two years of hearings, the council approved twelve new acres of green space along the east bank.",
+    "A proposal before the transit board would keep trains running until 2 a.m. on Fridays and Saturdays across all six lines.",
   byline: "By the Metro Desk",
   paragraphs: [
-    "The city council voted 7 to 2 on Tuesday night to approve the long-debated expansion of Riverside Park, ending a two-year process that drew hundreds of residents to public hearings.",
-    "The plan converts a stretch of disused rail yard into meadows, a playground and a pedestrian bridge linking the park to the neighborhoods north of the river. Construction is expected to begin next spring.",
-    "Supporters argued the east side has gone too long without public green space. Opponents raised concerns about the cost, estimated at $48 million, and about traffic on the surrounding streets during construction.",
-    "The parks department says the first phase, including the bridge, could open within eighteen months.",
+    "Metro could soon run trains later on weekend nights under a proposal the transit authority's board will consider this month, as ridership across the D.C. region continues its steady climb.",
+    "The plan would extend Friday and Saturday service until 2 a.m. on all six lines, with trains arriving every 15 minutes after midnight. Officials say late-night trips around stations such as Gallery Place, U Street and Navy Yard have grown faster than any other time of day.",
+    "Supporters, including restaurant and venue owners, say the change would help workers and visitors get home safely. Some riders have raised concerns about the cost and about less time for overnight track maintenance.",
+    "If approved, the later hours could take effect as early as this summer. The board is expected to hold a public comment period before a final vote.",
   ],
 };
 
@@ -162,7 +162,7 @@ export function ArticlePreview({ userId }: { userId: number }) {
         </p>
       )}
 
-      <BrowserFrame url="dailyledger.com/city/riverside-park" className="mt-4">
+      <BrowserFrame url="dailyledger.com/dc/metro-weekend-service" className="mt-4">
         <div className="flex items-center justify-between gap-3 border-b px-6 py-2">
           <span className="font-heading text-sm font-semibold">
             The Daily Ledger
