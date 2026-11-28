@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Optional
 
@@ -15,9 +16,16 @@ from .schemas import (
     UserCreate,
     UserRead,
 )
+from .seed import seed
 
 
-app = FastAPI(title="Entitlements API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    seed()
+    yield
+
+
+app = FastAPI(title="Entitlements API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
