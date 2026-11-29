@@ -1,13 +1,27 @@
 from datetime import datetime
 from itertools import count
-from operator import itemgetter
-from typing import Any, Optional
+from typing import TypedDict
 
 from .enums import FeatureCode, ProductCode
 
 
-_users: dict[int, dict] = {}
-_subscriptions: dict[int, dict] = {}
+class User(TypedDict):
+    id: int
+    email: str
+    name: str
+
+
+class Subscription(TypedDict):
+    id: int
+    user_id: int
+    product_code: ProductCode
+    starts_at: datetime
+    expires_at: datetime | None
+    revoked_at: datetime | None
+
+
+_users: dict[int, User] = {}
+_subscriptions: dict[int, Subscription] = {}
 
 _user_ids = count(1)
 _subscription_ids = count(1)
@@ -19,35 +33,32 @@ _FEATURES_BY_PRODUCT: dict[ProductCode, set[FeatureCode]] = {
 }
 
 
-def get_user(user_id: int) -> Optional[dict]:
+def get_user(user_id: int) -> User | None:
     user = _users.get(user_id)
-    return dict(user) if user else None
+    return user.copy() if user else None
 
 
-def get_user_by_email(email: str) -> Optional[dict]:
+def get_user_by_email(email: str) -> User | None:
     for user in _users.values():
         if user["email"].lower() == email.lower():
-            return dict(user)
+            return user.copy()
     return None
 
 
-def list_users() -> list[dict]:
-    users = []
-    for user in _users.values():
-        users.append(dict(user))
-    return users
+def list_users() -> list[User]:
+    return [user.copy() for user in _users.values()]
 
 
-def create_user(email: str, name: str) -> dict:
-    user: dict[str, Any] = {"id": next(_user_ids), "email": email, "name": name}
+def create_user(email: str, name: str) -> User:
+    user: User = {"id": next(_user_ids), "email": email, "name": name}
     _users[user["id"]] = user
-    return dict(user)
+    return user.copy()
 
 
 def create_subscription(
-    user_id: int, product_code: str, starts_at: datetime, expires_at: Optional[datetime]
-) -> dict:
-    sub: dict[str, Any] = {
+    user_id: int, product_code: ProductCode, starts_at: datetime, expires_at: datetime | None
+) -> Subscription:
+    subscription: Subscription = {
         "id": next(_subscription_ids),
         "user_id": user_id,
         "product_code": product_code,
@@ -55,30 +66,31 @@ def create_subscription(
         "expires_at": expires_at,
         "revoked_at": None,
     }
-    _subscriptions[sub["id"]] = sub
-    return dict(sub)
+    _subscriptions[subscription["id"]] = subscription
+    return subscription.copy()
 
 
-def get_subscription(subscription_id: int) -> Optional[dict]:
-    sub = _subscriptions.get(subscription_id)
-    return dict(sub) if sub else None
+def get_subscription(subscription_id: int) -> Subscription | None:
+    subscription = _subscriptions.get(subscription_id)
+    return subscription.copy() if subscription else None
 
 
-def list_subscriptions(user_id: int) -> list[dict]:
-    subscriptions = []
-    for sub in _subscriptions.values():
-        if sub["user_id"] == user_id:
-            subscriptions.append(dict(sub))
-    return sorted(subscriptions, key=itemgetter("starts_at"))
+def list_subscriptions(user_id: int) -> list[Subscription]:
+    subscriptions = [
+        subscription.copy()
+        for subscription in _subscriptions.values()
+        if subscription["user_id"] == user_id
+    ]
+    return sorted(subscriptions, key=lambda subscription: subscription["starts_at"])
 
 
-def set_revoked_at(subscription_id: int, revoked_at: datetime) -> dict:
+def set_revoked_at(subscription_id: int, revoked_at: datetime) -> Subscription:
     _subscriptions[subscription_id]["revoked_at"] = revoked_at
-    return dict(_subscriptions[subscription_id])
+    return _subscriptions[subscription_id].copy()
+
 
 def get_feature_codes_for_products(product_codes: set[ProductCode]) -> set[FeatureCode]:
     feature_codes: set[FeatureCode] = set()
     for product_code in product_codes:
-        product_feature_codes = _FEATURES_BY_PRODUCT.get(product_code, set())
-        feature_codes.update(product_feature_codes)
+        feature_codes.update(_FEATURES_BY_PRODUCT[product_code])
     return feature_codes

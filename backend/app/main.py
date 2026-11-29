@@ -1,19 +1,16 @@
 from contextlib import asynccontextmanager
 from datetime import datetime
-from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query, status
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import AwareDatetime
 
 from . import db
-from .datetime import utcnow
-from .enums import ProductCode
+from .dates import utcnow
+from .enums import ProductCode, SubscriptionStatus
 from .schemas import (
     EntitlementsRead,
     SubscriptionCreate,
     SubscriptionRead,
-    SubscriptionStatus,
     UserCreate,
     UserRead,
 )
@@ -28,17 +25,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Entitlements API", lifespan=lifespan)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 
 def compute_status(
-    starts_at: datetime, expires_at: Optional[datetime], revoked_at: Optional[datetime], as_of: datetime
+    starts_at: datetime,
+    expires_at: datetime | None,
+    revoked_at: datetime | None,
+    as_of: datetime,
 ) -> SubscriptionStatus:
     if revoked_at is not None and revoked_at <= as_of:
         return SubscriptionStatus.REVOKED
@@ -49,30 +41,37 @@ def compute_status(
     return SubscriptionStatus.ACTIVE
 
 
-def to_subscription_read(row: dict, as_of: datetime) -> SubscriptionRead:
+def to_subscription_read(subscription: db.Subscription, as_of: datetime) -> SubscriptionRead:
     return SubscriptionRead(
-        **row,
-        status=compute_status(row["starts_at"], row["expires_at"], row["revoked_at"], as_of),
+        **subscription,
+        status=compute_status(
+            subscription["starts_at"],
+            subscription["expires_at"],
+            subscription["revoked_at"],
+            as_of,
+        ),
     )
 
 
-def summarize_subscription_status(user_id: int, as_of: datetime) -> Optional[SubscriptionStatus]:
-    statuses = []
-    for row in db.list_subscriptions(user_id):
-        statuses.append(to_subscription_read(row, as_of).status)
+def summarize_subscription_status(user_id: int, as_of: datetime) -> SubscriptionStatus | None:
+    statuses = [
+        to_subscription_read(subscription, as_of).status
+        for subscription in db.list_subscriptions(user_id)
+    ]
     if not statuses:
         return None
-    for status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.SCHEDULED):
-        if status in statuses:
-            return status
+    if SubscriptionStatus.ACTIVE in statuses:
+        return SubscriptionStatus.ACTIVE
+    if SubscriptionStatus.SCHEDULED in statuses:
+        return SubscriptionStatus.SCHEDULED
     return statuses[-1]
 
 
-def to_user_read(user: dict, as_of: datetime) -> UserRead:
+def to_user_read(user: db.User, as_of: datetime) -> UserRead:
     return UserRead(**user, subscription_status=summarize_subscription_status(user["id"], as_of))
 
 
-def require_user(user_id: int) -> dict:
+def require_user(user_id: int) -> db.User:
     user = db.get_user(user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
@@ -87,13 +86,13 @@ def create_user(body: UserCreate):
 
 
 @app.get("/users", response_model=list[UserRead])
-def list_users(as_of: Optional[AwareDatetime] = Query(None)):
+def list_users(as_of: AwareDatetime | None = Query(None)):
     as_of = as_of or utcnow()
     return [to_user_read(user, as_of) for user in db.list_users()]
 
 
 @app.get("/users/{user_id}", response_model=UserRead)
-def get_user(user_id: int, as_of: Optional[AwareDatetime] = Query(None)):
+def get_user(user_id: int, as_of: AwareDatetime | None = Query(None)):
     return to_user_read(require_user(user_id), as_of or utcnow())
 
 
@@ -105,26 +104,26 @@ def get_user(user_id: int, as_of: Optional[AwareDatetime] = Query(None)):
 def create_subscription(user_id: int, body: SubscriptionCreate):
     require_user(user_id)
     now = utcnow()
-    row = db.create_subscription(user_id, body.product_code.value, now, body.expires_at)
-    return to_subscription_read(row, now)
+    subscription = db.create_subscription(user_id, body.product_code, now, body.expires_at)
+    return to_subscription_read(subscription, now)
 
 
 @app.get("/users/{user_id}/subscriptions", response_model=list[SubscriptionRead])
-def list_subscriptions(user_id: int, as_of: Optional[AwareDatetime] = Query(None)):
+def list_subscriptions(user_id: int, as_of: AwareDatetime | None = Query(None)):
     require_user(user_id)
     as_of = as_of or utcnow()
-    subscriptions = []
-    for row in db.list_subscriptions(user_id):
-        subscriptions.append(to_subscription_read(row, as_of))
-    return subscriptions
+    return [
+        to_subscription_read(subscription, as_of)
+        for subscription in db.list_subscriptions(user_id)
+    ]
 
 
 @app.post("/subscriptions/{subscription_id}/revoke", response_model=SubscriptionRead)
 def revoke_subscription(subscription_id: int):
-    row = db.get_subscription(subscription_id)
-    if row is None:
+    subscription = db.get_subscription(subscription_id)
+    if subscription is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Subscription not found")
-    if row.get("revoked_at") is not None:
+    if subscription["revoked_at"] is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Subscription already revoked")
     now = utcnow()
     updated = db.set_revoked_at(subscription_id, now)
@@ -132,15 +131,14 @@ def revoke_subscription(subscription_id: int):
 
 
 @app.get("/users/{user_id}/entitlements", response_model=EntitlementsRead)
-def get_entitlements(user_id: int, as_of: Optional[AwareDatetime] = Query(None)):
+def get_entitlements(user_id: int, as_of: AwareDatetime | None = Query(None)):
     require_user(user_id)
     as_of = as_of or utcnow()
 
     active_products: set[ProductCode] = set()
-    for row in db.list_subscriptions(user_id):
-        subscription = to_subscription_read(row, as_of)
-        if subscription.status == SubscriptionStatus.ACTIVE:
-            active_products.add(subscription.product_code)
-    features = db.get_feature_codes_for_products(active_products) if active_products else set()
+    for subscription in db.list_subscriptions(user_id):
+        if to_subscription_read(subscription, as_of).status == SubscriptionStatus.ACTIVE:
+            active_products.add(subscription["product_code"])
+    features = db.get_feature_codes_for_products(active_products)
 
     return EntitlementsRead(user_id=user_id, features=sorted(features))

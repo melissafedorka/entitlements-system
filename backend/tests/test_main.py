@@ -6,7 +6,7 @@ from fastapi import status
 from fastapi.testclient import TestClient
 
 from app import db
-from app.datetime import utcnow
+from app.dates import utcnow
 from app.enums import FeatureCode, ProductCode, SubscriptionStatus
 from app.main import app
 
