@@ -24,5 +24,11 @@ export function useViewingDate() {
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
 
-  return { viewingDate, asOfParam, setViewingDate };
+  function withViewingDate(path: string) {
+    return viewingDate
+      ? `${path}?${DATE_PARAM}=${format(viewingDate, URL_FORMAT)}`
+      : path;
+  }
+
+  return { viewingDate, asOfParam, setViewingDate, withViewingDate };
 }

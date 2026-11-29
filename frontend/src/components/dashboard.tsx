@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHeading } from "@/components/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUsers } from "@/hooks/use-users";
 import { useViewingDate } from "@/hooks/use-viewing-date";
@@ -19,14 +20,6 @@ function withStatus(
   return users
     .filter((u) => statuses.includes(u.subscription_status ?? null))
     .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-function SectionHeading({ children }: { children: React.ReactNode }) {
-  return (
-    <h3 className="border-b border-foreground/70 pb-2 text-2xl font-semibold tracking-tight">
-      {children}
-    </h3>
-  );
 }
 
 function StatTile({
@@ -74,7 +67,7 @@ function StatusBreakdown({ users }: { users: UserRead[] | undefined }) {
   }
 
   return (
-    <ul className="mt-5 space-y-4">
+    <ul className="space-y-4">
       {USER_STATUSES.map((row) => {
         const count = withStatus(users, row.status).length;
         const share = percent(count, users.length);
@@ -112,18 +105,18 @@ export function Dashboard() {
     users && withStatus(users, ...statuses).length;
 
   return (
-    <article className="flex-1 overflow-y-auto px-10 py-8">
-      <header className="mb-8">
-        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-brand">
+    <div className="flex-1 overflow-y-auto px-10 py-8 flex gap-6 flex-col">
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-widest text-brand">
           Overview
         </p>
-        <h2 className="mt-1 text-3xl font-semibold tracking-tight">
+        <h2 className="text-3xl font-semibold tracking-tight">
           Users at a glance
         </h2>
-        <p className="mt-1 font-heading italic text-muted-foreground">
+        <p className="font-heading italic text-muted-foreground">
           As of {viewingDate ? formatDate(viewingDate.toISOString()) : "today"}
         </p>
-      </header>
+      </div>
 
       {error && (
         <p className="mb-6 font-heading text-sm italic text-destructive">
@@ -131,7 +124,7 @@ export function Dashboard() {
         </p>
       )}
 
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatTile label="Users" value={users && total} />
         <StatTile
           label="Active"
@@ -160,15 +153,15 @@ export function Dashboard() {
           value={count(null)}
           detail="Never subscribed"
         />
-      </section>
+      </div>
 
-      <section className="mt-10">
+      <div className="flex flex-col gap-3">
         <SectionHeading>Status breakdown</SectionHeading>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Share of all users by their current subscription status
         </p>
         <StatusBreakdown users={users} />
-      </section>
-    </article>
+      </div>
+    </div>
   );
 }

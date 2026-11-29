@@ -1,5 +1,7 @@
 "use client";
 
+import { AddSubscriptionDialog } from "@/components/add-subscription-dialog";
+import { SectionHeading } from "@/components/section-heading";
 import { SubscriptionStatusBadge } from "@/components/subscription-status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -12,7 +14,6 @@ import {
 } from "@/components/ui/table";
 import { useUserSubscriptions } from "@/hooks/use-user-subscriptions";
 import { formatDate, sortByDate } from "@/lib/datetime";
-import { AddSubscriptionDialog } from "@/components/add-subscription-dialog";
 import { RevokeSubscriptionButton } from "@/components/revoke-subscription-button";
 import { SubscriptionStatus, type SubscriptionRead } from "@/types";
 
@@ -38,10 +39,7 @@ export function UserSubscriptions({ userId }: { userId: number }) {
 
   return (
     <div className="min-w-0 flex-1">
-      <div className="flex items-center justify-between gap-4 border-b border-foreground/70 pb-2">
-        <h3 className="text-2xl font-semibold tracking-tight">Subscriptions</h3>
-        <AddSubscriptionDialog userId={userId} />
-      </div>
+      <SectionHeading>Subscriptions</SectionHeading>
 
       {error && (
         <p className="mt-4 font-heading text-sm italic text-destructive">
@@ -121,6 +119,10 @@ export function UserSubscriptions({ userId }: { userId: number }) {
           </Table>
         </div>
       )}
+
+      <div className="mt-4">
+        <AddSubscriptionDialog userId={userId} />
+      </div>
     </div>
   );
 }

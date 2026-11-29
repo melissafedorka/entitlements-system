@@ -7,6 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { BrowserFrame } from "@/components/browser-frame";
+import { SectionHeading } from "@/components/section-heading";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUserEntitlements } from "@/hooks/use-user-entitlements";
@@ -143,9 +144,7 @@ export function ArticlePreview({ userId }: { userId: number }) {
 
   return (
     <div className="w-full max-w-xl shrink-0">
-      <h3 className="text-2xl font-semibold tracking-tight border-b border-foreground/70 pb-2">
-        Reader preview
-      </h3>
+      <SectionHeading>Reader preview</SectionHeading>
 
       {data && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">

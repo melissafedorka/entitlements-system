@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AddUserDialog } from "@/components/add-user-dialog";
@@ -25,6 +26,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { useUsers } from "@/hooks/use-users";
+import { useViewingDate } from "@/hooks/use-viewing-date";
 import { USER_STATUSES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { SubscriptionStatus, type UserRead } from "@/types";
@@ -78,13 +80,16 @@ function UserRowSkeleton() {
   );
 }
 
-export function UsersSidebar({
-  selectedId,
-  onSelect,
-}: {
-  selectedId: number | null;
-  onSelect: (userId: number) => void;
-}) {
+export function UsersSidebar() {
+  const router = useRouter();
+  const { userId } = useParams<{ userId?: string }>();
+  const { withViewingDate } = useViewingDate();
+  const selectedId = Number(userId) || null;
+
+  function onSelect(id: number) {
+    router.push(withViewingDate(`/users/${id}`), { scroll: false });
+  }
+
   const { data: users, error, isLoading } = useUsers();
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
@@ -119,7 +124,7 @@ export function UsersSidebar({
             )}
           </div>
           <p className="font-heading text-xs italic text-muted-foreground">
-            Manage user details
+            Subscriptions and access
           </p>
         </div>
         <AddUserDialog onCreated={onSelect} />

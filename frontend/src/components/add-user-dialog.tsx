@@ -40,8 +40,8 @@ export function AddUserDialog({
     setError(null);
     try {
       const user = await createUser({
-        name: String(form.get("name")).trim(),
-        email: String(form.get("email")).trim(),
+        name: String(form.get("name") as string).trim(),
+        email: String(form.get("email") as string).trim(),
       });
       setOpen(false);
       onCreated(user.id);
@@ -57,7 +57,7 @@ export function AddUserDialog({
       <DialogTrigger
         render={
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon-sm"
             aria-label="Add user"
             title="Add user"
