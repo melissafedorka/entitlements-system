@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { EmptyMessage } from "@/components/empty-message";
 import { ErrorAlert } from "@/components/error-alert";
 import { AddUserDialog } from "@/components/add-user-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -194,15 +195,11 @@ export function UsersSidebar() {
         )}
 
         {users?.length === 0 && (
-          <p className="px-6 py-3 font-heading text-sm italic text-muted-foreground">
-            No users yet
-          </p>
+          <EmptyMessage message="No users yet" className="pt-3" />
         )}
 
         {users && users.length > 0 && visibleUsers.length === 0 && (
-          <p className="px-6 py-3 font-heading text-sm italic text-muted-foreground">
-            No users match
-          </p>
+          <EmptyMessage message="No users match" className="pt-3" />
         )}
 
         <ItemGroup className="gap-0">

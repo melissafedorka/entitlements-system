@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyMessage } from "@/components/empty-message";
 import { ErrorAlert } from "@/components/error-alert";
 import { AddSubscriptionDialog } from "@/components/add-subscription-dialog";
 import { SectionHeading } from "@/components/section-heading";
@@ -50,9 +51,7 @@ export function UserSubscriptions({ userId }: { userId: number }) {
       )}
 
       {subscriptions?.length === 0 && (
-        <p className="mt-4 font-heading italic text-muted-foreground">
-          No subscriptions
-        </p>
+        <EmptyMessage message="No subscriptions" className="mt-4" />
       )}
 
       {(isLoading || rows.length > 0) && (
