@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Fraunces, Geist_Mono, Inter } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Navbar } from "@/components/navbar";
@@ -18,11 +18,6 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   title: "Entitlements",
   description: "Users, subscriptions and entitlements",
@@ -37,7 +32,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         "h-full antialiased font-sans",
         fraunces.variable,
         inter.variable,
-        geistMono.variable,
       )}
     >
       <body className="min-h-full flex flex-col">

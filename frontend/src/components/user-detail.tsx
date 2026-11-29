@@ -64,7 +64,7 @@ export function UserDetail({ userId }: { userId: number }) {
       </header>
       <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
         <UserSubscriptions userId={user.id} />
-        <ArticlePreview userId={user.id} />
+        <ArticlePreview user={user} />
       </div>
     </div>
   );

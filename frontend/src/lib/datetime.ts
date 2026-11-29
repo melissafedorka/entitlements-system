@@ -1,6 +1,6 @@
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 
-export function formatDate(value: string | null | undefined) {
+export function formatDate(value: Date | string | null | undefined) {
   return value ? dateFormat.format(new Date(value)) : null;
 }
 

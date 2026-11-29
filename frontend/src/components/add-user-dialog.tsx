@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCreateUser } from "@/hooks/use-create-user";
+import { useSubmit } from "@/hooks/use-submit";
 
 export function AddUserDialog({
   onCreated,
@@ -26,8 +27,9 @@ export function AddUserDialog({
 }) {
   const createUser = useCreateUser();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { submit, error, setError, isSubmitting } = useSubmit(
+    "Couldn't create user",
+  );
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
@@ -37,20 +39,14 @@ export function AddUserDialog({
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setIsSubmitting(true);
-    setError(null);
-    try {
+    await submit(async () => {
       const user = await createUser({
-        name: String(form.get("name") as string).trim(),
-        email: String(form.get("email") as string).trim(),
+        name: String(form.get("name")).trim(),
+        email: String(form.get("email")).trim(),
       });
       setOpen(false);
       onCreated(user.id);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't create user");
-    } finally {
-      setIsSubmitting(false);
-    }
+    });
   }
 
   return (
@@ -85,9 +81,7 @@ export function AddUserDialog({
             <Input id="new-user-email" name="email" type="email" required />
           </div>
 
-          {error && (
-            <ErrorAlert message={error} />
-          )}
+          {error && <ErrorAlert message={error} />}
 
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>

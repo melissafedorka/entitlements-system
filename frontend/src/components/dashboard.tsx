@@ -165,7 +165,7 @@ export function Dashboard() {
           Users at a glance
         </h2>
         <p className="font-heading italic text-muted-foreground">
-          As of {viewingDate ? formatDate(viewingDate.toISOString()) : "today"}
+          As of {viewingDate ? formatDate(viewingDate) : "today"}
         </p>
       </div>
 

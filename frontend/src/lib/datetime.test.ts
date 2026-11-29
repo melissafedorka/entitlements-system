@@ -16,6 +16,10 @@ describe("formatDate", () => {
     expect(formatDate(iso)).toBe("Mar 15, 2026");
   });
 
+  it("accepts a Date", () => {
+    expect(formatDate(new Date(2026, 2, 15, 12))).toBe("Mar 15, 2026");
+  });
+
   it.each([null, undefined, ""])("returns null for %j", (value) => {
     expect(formatDate(value)).toBeNull();
   });

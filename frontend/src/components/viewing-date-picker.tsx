@@ -85,7 +85,7 @@ export function ViewingDatePicker() {
             Viewing
           </span>
           <span className="font-medium tabular-nums">
-            {viewingDate ? formatDate(viewingDate.toISOString()) : "Today"}
+            {viewingDate ? formatDate(viewingDate) : "Today"}
           </span>
         </PopoverTrigger>
 
@@ -119,7 +119,7 @@ export function ViewingDatePicker() {
             className="w-full"
           >
             {selected === "custom" && viewingDate
-              ? `Custom · ${formatDate(viewingDate.toISOString())}`
+              ? `Custom · ${formatDate(viewingDate)}`
               : DATE_PRESETS.custom.label}
           </Button>
 

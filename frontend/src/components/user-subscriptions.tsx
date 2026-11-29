@@ -107,12 +107,13 @@ export function UserSubscriptions({ userId }: { userId: number }) {
                     {endDate(subscription)}
                   </TableCell>
                   <TableCell className="w-px pr-2 text-right">
-                    {REVOCABLE_STATUSES.has(subscription.status) && (
-                      <RevokeSubscriptionButton
-                        userId={userId}
-                        subscription={subscription}
-                      />
-                    )}
+                    {!subscription.revoked_at &&
+                      REVOCABLE_STATUSES.has(subscription.status) && (
+                        <RevokeSubscriptionButton
+                          userId={userId}
+                          subscription={subscription}
+                        />
+                      )}
                   </TableCell>
                 </TableRow>
               ))}

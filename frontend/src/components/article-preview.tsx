@@ -12,11 +12,10 @@ import { SectionHeading } from "@/components/section-heading";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUserEntitlements } from "@/hooks/use-user-entitlements";
-import { useUsers } from "@/hooks/use-users";
 import { formatWeekday, nextWeekday } from "@/lib/datetime";
 import { FEATURE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { FeatureCode } from "@/types";
+import { FeatureCode, UserRead } from "@/types";
 
 const SUNDAY_DAY_OF_WEEK = 0;
 
@@ -129,10 +128,8 @@ function PreviewSkeleton() {
   );
 }
 
-export function ArticlePreview({ userId }: { userId: number }) {
-  const { data, error, isLoading } = useUserEntitlements(userId);
-  const { data: users } = useUsers();
-  const user = users?.find((u) => u.id === userId);
+export function ArticlePreview({ user }: { user: UserRead }) {
+  const { data, error, isLoading } = useUserEntitlements(user.id);
   const features = new Set(data?.features ?? []);
 
   const canRead = features.has(FeatureCode.web_access);
@@ -163,16 +160,17 @@ export function ArticlePreview({ userId }: { userId: number }) {
         />
       )}
 
-      <BrowserFrame url="dailyledger.com/dc/metro-weekend-service" className="mt-4">
+      <BrowserFrame
+        url="dailyledger.com/dc/metro-weekend-service"
+        className="mt-4"
+      >
         <div className="flex items-center justify-between gap-3 border-b px-6 py-2">
           <span className="font-heading text-sm font-semibold">
             The Daily Ledger
           </span>
-          {user && (
-            <span className="truncate text-xs text-muted-foreground">
-              Signed in as <span className="text-foreground">{user.name}</span>
-            </span>
-          )}
+          <span className="truncate text-xs text-muted-foreground">
+            Signed in as <span className="text-foreground">{user.name}</span>
+          </span>
         </div>
         {getsPrint && <PrintDeliveryNotice />}
 

@@ -1,14 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ArticlePreview } from "@/components/article-preview";
 import { useUserEntitlements } from "@/hooks/use-user-entitlements";
-import { useUsers } from "@/hooks/use-users";
 import { FeatureCode } from "@/types";
 
 vi.mock("@/hooks/use-user-entitlements", () => ({
   useUserEntitlements: vi.fn(),
 }));
-vi.mock("@/hooks/use-users", () => ({ useUsers: vi.fn() }));
 
 const USER = { id: 1, name: "Ada Lovelace", email: "ada@example.com" };
 const ALL_FEATURES = Object.values(FeatureCode);
@@ -24,7 +22,7 @@ function renderPreview(state: EntitlementsState) {
     isLoading: false,
     ...state,
   } as unknown as ReturnType<typeof useUserEntitlements>);
-  return render(<ArticlePreview userId={USER.id} />);
+  return render(<ArticlePreview user={USER} />);
 }
 
 function renderWithFeatures(...features: FeatureCode[]) {
@@ -34,12 +32,6 @@ function renderWithFeatures(...features: FeatureCode[]) {
 const FIRST_PARAGRAPH = /could soon run trains later on weekend nights/;
 const LATER_PARAGRAPH = /public comment period before a final vote/;
 const PAYWALL = "Subscribe to keep reading";
-
-beforeEach(() => {
-  vi.mocked(useUsers).mockReturnValue({
-    data: [USER],
-  } as unknown as ReturnType<typeof useUsers>);
-});
 
 describe("ArticlePreview", () => {
   it("shows a skeleton and no article while loading", () => {

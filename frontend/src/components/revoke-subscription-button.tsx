@@ -16,6 +16,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useSubmit } from "@/hooks/use-submit";
 import { useSubscriptionMutations } from "@/hooks/use-subscription-mutations";
 import type { SubscriptionRead } from "@/types";
 
@@ -28,8 +29,9 @@ export function RevokeSubscriptionButton({
 }) {
   const { revokeSubscription } = useSubscriptionMutations(userId);
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { submit, error, setError, isSubmitting } = useSubmit(
+    "Couldn't revoke subscription",
+  );
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
@@ -37,18 +39,10 @@ export function RevokeSubscriptionButton({
   }
 
   async function handleRevoke() {
-    setIsSubmitting(true);
-    setError(null);
-    try {
+    await submit(async () => {
       await revokeSubscription(subscription.id);
       setOpen(false);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Couldn't revoke subscription",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    });
   }
 
   return (
@@ -77,9 +71,7 @@ export function RevokeSubscriptionButton({
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        {error && (
-          <ErrorAlert message={error} />
-        )}
+        {error && <ErrorAlert message={error} />}
 
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>

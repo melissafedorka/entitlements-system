@@ -18,10 +18,8 @@ const STATUS_STYLES: Record<
 
 export function SubscriptionStatusBadge({
   status,
-  className,
 }: {
   status: SubscriptionStatus | null | undefined;
-  className?: string;
 }) {
   const { label, variant } = STATUS_STYLES[status ?? "none"];
 
@@ -32,7 +30,6 @@ export function SubscriptionStatusBadge({
         "rounded-sm text-[0.625rem] font-semibold uppercase tracking-[0.12em]",
         variant === "ghost" &&
           "text-muted-foreground border border-muted-foreground/50",
-        className,
       )}
     >
       {label}

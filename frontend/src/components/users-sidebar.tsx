@@ -60,7 +60,6 @@ function CountBadge({ count }: { count: number }) {
 
 function groupByStatus(users: UserRead[]) {
   return USER_STATUSES.map(({ status }) => ({
-    status,
     filter: filterFor(status),
     users: users
       .filter((user) => (user.subscription_status ?? null) === status)

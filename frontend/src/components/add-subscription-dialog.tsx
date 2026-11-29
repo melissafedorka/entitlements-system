@@ -30,6 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useSubmit } from "@/hooks/use-submit";
 import { useSubscriptionMutations } from "@/hooks/use-subscription-mutations";
 import {
   DATE_PRESET_KEYS,
@@ -108,7 +109,7 @@ function EndDatePicker({
         }
       >
         <HugeiconsIcon icon={Calendar03Icon} data-icon="inline-start" />
-        {value ? formatDate(value.toISOString()) : "Pick an end date"}
+        {value ? formatDate(value) : "Pick an end date"}
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
@@ -164,10 +165,7 @@ function DurationField({
       ) : (
         endDate && (
           <p className="text-xs text-muted-foreground">
-            Ends{" "}
-            <span className="text-foreground">
-              {formatDate(endDate.toISOString())}
-            </span>
+            Ends <span className="text-foreground">{formatDate(endDate)}</span>
           </p>
         )
       )}
@@ -181,8 +179,9 @@ export function AddSubscriptionDialog({ userId }: { userId: number }) {
   const [product, setProduct] = useState<ProductCode>(ProductCode.digital);
   const [duration, setDuration] = useState<DatePreset>("none");
   const [customDate, setCustomDate] = useState<Date | undefined>();
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { submit, error, setError, isSubmitting } = useSubmit(
+    "Couldn't add subscription",
+  );
 
   function resetForm() {
     setProduct(ProductCode.digital);
@@ -204,21 +203,13 @@ export function AddSubscriptionDialog({ userId }: { userId: number }) {
     }
 
     const endDate = resolveEndDate(duration, customDate);
-    setIsSubmitting(true);
-    setError(null);
-    try {
+    await submit(async () => {
       await addSubscription({
         product_code: product,
         expires_at: endDate ? endOfDay(endDate).toISOString() : null,
       });
       handleOpenChange(false);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Couldn't add subscription",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    });
   }
 
   return (
@@ -245,9 +236,7 @@ export function AddSubscriptionDialog({ userId }: { userId: number }) {
             onCustomDateChange={setCustomDate}
           />
 
-          {error && (
-            <ErrorAlert message={error} />
-          )}
+          {error && <ErrorAlert message={error} />}
 
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>
