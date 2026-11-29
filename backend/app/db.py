@@ -1,7 +1,7 @@
 from datetime import datetime
 from itertools import count
 from operator import itemgetter
-from typing import Optional
+from typing import Any, Optional
 
 from .enums import FeatureCode, ProductCode
 
@@ -39,7 +39,7 @@ def list_users() -> list[dict]:
 
 
 def create_user(email: str, name: str) -> dict:
-    user = {"id": next(_user_ids), "email": email, "name": name}
+    user: dict[str, Any] = {"id": next(_user_ids), "email": email, "name": name}
     _users[user["id"]] = user
     return dict(user)
 
@@ -47,7 +47,7 @@ def create_user(email: str, name: str) -> dict:
 def create_subscription(
     user_id: int, product_code: str, starts_at: datetime, expires_at: Optional[datetime]
 ) -> dict:
-    sub = {
+    sub: dict[str, Any] = {
         "id": next(_subscription_ids),
         "user_id": user_id,
         "product_code": product_code,

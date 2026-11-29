@@ -8,6 +8,7 @@ from pydantic import AwareDatetime
 
 from . import db
 from .datetime import utcnow
+from .enums import ProductCode
 from .schemas import (
     EntitlementsRead,
     SubscriptionCreate,
@@ -135,11 +136,11 @@ def get_entitlements(user_id: int, as_of: Optional[AwareDatetime] = Query(None))
     require_user(user_id)
     as_of = as_of or utcnow()
 
-    active_products: set[str] = set()
+    active_products: set[ProductCode] = set()
     for row in db.list_subscriptions(user_id):
         subscription = to_subscription_read(row, as_of)
         if subscription.status == SubscriptionStatus.ACTIVE:
-            active_products.add(subscription.product_code.value)
+            active_products.add(subscription.product_code)
     features = db.get_feature_codes_for_products(active_products) if active_products else set()
 
     return EntitlementsRead(user_id=user_id, features=sorted(features))
