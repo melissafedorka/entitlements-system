@@ -43,9 +43,14 @@ describe("ApiError", () => {
     expect(error.body).toEqual({ detail: "User not found" });
   });
 
-  it("stringifies a non-string detail", () => {
-    const error = new ApiError(422, { detail: [{ msg: "bad" }] });
-    expect(typeof error.message).toBe("string");
+  it("lists the field and message of each validation error", () => {
+    const error = new ApiError(422, {
+      detail: [
+        { loc: ["body", "name"], msg: "Too short" },
+        { loc: ["body", "email"], msg: "Not an email" },
+      ],
+    });
+    expect(error.message).toBe("name: Too short, email: Not an email");
   });
 
   it.each([null, undefined, "oops", { message: "no detail" }])(

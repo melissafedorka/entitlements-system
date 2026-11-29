@@ -78,6 +78,17 @@ def test_invalid_email_is_rejected():
     assert client.post("/users", json={"email": "not-an-email", "name": "User"}).status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
+@pytest.mark.parametrize("name", ["", "   "])
+def test_blank_name_is_rejected(name):
+    res = client.post("/users", json={"email": "user@example.com", "name": name})
+    assert res.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+    assert client.get("/users").json() == []
+
+
+def test_name_is_trimmed():
+    assert make_user(name="  Ada Lovelace  ")["name"] == "Ada Lovelace"
+
+
 def test_unknown_user_is_404():
     assert client.get("/users/999").status_code == status.HTTP_404_NOT_FOUND
     assert client.get("/users/999/entitlements").status_code == status.HTTP_404_NOT_FOUND
@@ -111,6 +122,20 @@ def test_create_subscription_requires_timezone_on_ends_at():
         json={"product_code": ProductCode.PRINT, "expires_at": "2030-01-01T00:00:00"},
     )
     assert res.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+@pytest.mark.parametrize("offset", [timedelta(days=-5), timedelta(0)])
+def test_create_subscription_rejects_end_date_that_is_not_in_the_future(monkeypatch, offset):
+    user = make_user()
+    now = utcnow()
+    monkeypatch.setattr("app.main.utcnow", lambda: now)
+    res = client.post(
+        f"/users/{user['id']}/subscriptions",
+        json={"product_code": ProductCode.PRINT, "expires_at": (now + offset).isoformat()},
+    )
+    assert res.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+    assert res.json()["detail"] == "End date must be in the future"
+    assert statuses(user["id"]) == {}
 
 
 def test_user_with_no_subscriptions_has_no_features():
@@ -196,6 +221,27 @@ def test_revoked_wins_over_expired():
     sub = subscribe(user["id"], ProductCode.DIGITAL, expires_at)
     revoke(sub["id"])
     assert statuses(user["id"], expires_at + ONE_HOUR_FROM_NOW)[sub["id"]] == SubscriptionStatus.REVOKED
+
+
+@pytest.mark.parametrize("time_since_expiry", [timedelta(0), timedelta(days=30)])
+def test_expired_subscription_cannot_be_revoked(monkeypatch, time_since_expiry):
+    user = make_user()
+    expires_at = utcnow() + ONE_HOUR_FROM_NOW
+    sub = subscribe(user["id"], ProductCode.PREMIUM, expires_at)
+
+    monkeypatch.setattr("app.main.utcnow", lambda: expires_at + time_since_expiry)
+    res = revoke(sub["id"])
+    assert res.status_code == status.HTTP_409_CONFLICT
+    assert res.json()["detail"] == "Subscription already expired"
+    assert statuses(user["id"])[sub["id"]] == SubscriptionStatus.EXPIRED
+
+
+def test_scheduled_subscription_can_be_revoked():
+    user = make_user()
+    sub = db.create_subscription(user["id"], ProductCode.PRINT, utcnow() + ONE_HOUR_FROM_NOW, None)
+    res = revoke(sub["id"])
+    assert res.status_code == status.HTTP_200_OK
+    assert res.json()["status"] == SubscriptionStatus.REVOKED
 
 
 def test_subscription_is_scheduled_before_it_starts():

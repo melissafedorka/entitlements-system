@@ -1,5 +1,7 @@
 import createClient from "openapi-fetch";
-import type { paths } from "@/types/api";
+import type { components, paths } from "@/types/api";
+
+type ValidationError = components["schemas"]["ValidationError"];
 
 export const api = createClient<paths>({ baseUrl: "/api" });
 
@@ -11,6 +13,13 @@ export const SWR_KEYS = {
     ["users", userId, "entitlements", asOf ?? null] as const,
 };
 
+function formatDetail(detail: unknown) {
+  if (!Array.isArray(detail)) return String(detail);
+  return (detail as ValidationError[])
+    .map(({ loc, msg }) => `${loc.at(-1)}: ${msg}`)
+    .join(", ");
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -18,7 +27,7 @@ export class ApiError extends Error {
   ) {
     const detail =
       typeof body === "object" && body !== null && "detail" in body
-        ? String((body as { detail: unknown }).detail)
+        ? formatDetail(body.detail)
         : `Request failed with status ${status}`;
     super(detail);
   }

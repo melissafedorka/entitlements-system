@@ -104,6 +104,10 @@ def get_user(user_id: int, as_of: AwareDatetime | None = Query(None)):
 def create_subscription(user_id: int, body: SubscriptionCreate):
     require_user(user_id)
     now = utcnow()
+    if body.expires_at is not None and body.expires_at <= now:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "End date must be in the future"
+        )
     subscription = db.create_subscription(user_id, body.product_code, now, body.expires_at)
     return to_subscription_read(subscription, now)
 
@@ -126,6 +130,8 @@ def revoke_subscription(subscription_id: int):
     if subscription["revoked_at"] is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Subscription already revoked")
     now = utcnow()
+    if subscription["expires_at"] is not None and subscription["expires_at"] <= now:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Subscription already expired")
     updated = db.set_revoked_at(subscription_id, now)
     return to_subscription_read(updated, as_of=now)
 
