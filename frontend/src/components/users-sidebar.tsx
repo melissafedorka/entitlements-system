@@ -81,6 +81,148 @@ function UserRowSkeleton() {
   );
 }
 
+function SidebarHeader({
+  userCount,
+  onUserCreated,
+}: {
+  userCount?: number;
+  onUserCreated: (id: number) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between bg-secondary py-3 pr-4 pl-6">
+      <div className="flex flex-col">
+        <div className="flex items-center gap-2">
+          <h2 className="text-xl font-semibold tracking-tight">Users</h2>
+          {userCount !== undefined && (
+            <span className="rounded-full bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+              {userCount}
+            </span>
+          )}
+        </div>
+        <p className="font-heading text-xs italic text-muted-foreground">
+          Subscriptions and access
+        </p>
+      </div>
+      <AddUserDialog onCreated={onUserCreated} />
+    </div>
+  );
+}
+
+function SearchInput({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="relative min-w-0 flex-1">
+      <HugeiconsIcon
+        icon={Search01Icon}
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+      />
+      <Input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="Search"
+        aria-label="Search users by name or email"
+        className="h-8 pl-9"
+      />
+    </div>
+  );
+}
+
+function StatusFilter({
+  value,
+  onChange,
+  countFor,
+}: {
+  value: Filter;
+  onChange: (value: Filter) => void;
+  countFor: (value: Filter) => number;
+}) {
+  return (
+    <Select<Filter>
+      items={FILTERS}
+      value={value}
+      onValueChange={(next) => next && onChange(next)}
+    >
+      <SelectTrigger
+        size="sm"
+        aria-label="Filter by status"
+        className="shrink-0"
+      >
+        <SelectValue>
+          {(selected: Filter) => (
+            <span className="flex items-center gap-2">
+              {FILTERS.find((item) => item.value === selected)?.label}
+              <CountBadge count={countFor(selected)} />
+            </span>
+          )}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent
+        alignItemWithTrigger={false}
+        align="end"
+        className="min-w-48"
+      >
+        {FILTERS.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+            <CountBadge count={countFor(item.value)} />
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function UserRow({
+  user,
+  isSelected,
+  onSelect,
+}: {
+  user: UserRead;
+  isSelected: boolean;
+  onSelect: (id: number) => void;
+}) {
+  return (
+    <Item
+      render={<button type="button" />}
+      onClick={() => onSelect(user.id)}
+      aria-current={isSelected || undefined}
+      className="cursor-pointer rounded-none px-6 text-left hover:bg-accent aria-current:bg-accent aria-current:shadow-[inset_3px_0_0_var(--brand)]"
+    >
+      <ItemMedia>
+        <Avatar>
+          <AvatarFallback
+            className={cn(
+              "font-heading font-semibold group-hover/item:text-brand",
+              isSelected &&
+                "bg-brand text-brand-foreground group-hover/item:text-brand-foreground",
+            )}
+          >
+            {user.name.trim().charAt(0).toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+      </ItemMedia>
+      <ItemContent className="min-w-0 gap-0.5">
+        <ItemTitle
+          className={cn(
+            "w-full font-heading text-base",
+            isSelected && "text-brand",
+          )}
+        >
+          <span className="truncate">{user.name}</span>
+        </ItemTitle>
+        <ItemDescription className="truncate text-xs">
+          {user.email}
+        </ItemDescription>
+      </ItemContent>
+    </Item>
+  );
+}
+
 export function UsersSidebar() {
   const router = useRouter();
   const { userId } = useParams<{ userId?: string }>();
@@ -114,70 +256,11 @@ export function UsersSidebar() {
 
   return (
     <aside className="flex w-72 shrink-0 flex-col border-r bg-sidebar">
-      <div className="flex items-center justify-between bg-secondary py-3 pr-4 pl-6">
-        <div className="flex flex-col">
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold tracking-tight">Users</h2>
-            {users && (
-              <span className="rounded-full bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
-                {users.length}
-              </span>
-            )}
-          </div>
-          <p className="font-heading text-xs italic text-muted-foreground">
-            Subscriptions and access
-          </p>
-        </div>
-        <AddUserDialog onCreated={onSelect} />
-      </div>
+      <SidebarHeader userCount={users?.length} onUserCreated={onSelect} />
 
-      <div className="flex items-center gap-2  border-b px-4 py-3">
-        <div className="relative min-w-0 flex-1">
-          <HugeiconsIcon
-            icon={Search01Icon}
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search"
-            aria-label="Search users by name or email"
-            className="h-8 pl-9"
-          />
-        </div>
-
-        <Select<Filter>
-          items={FILTERS}
-          value={filter}
-          onValueChange={(next) => next && setFilter(next)}
-        >
-          <SelectTrigger
-            size="sm"
-            aria-label="Filter by status"
-            className="shrink-0"
-          >
-            <SelectValue>
-              {(value: Filter) => (
-                <span className="flex items-center gap-2">
-                  {FILTERS.find((item) => item.value === value)?.label}
-                  <CountBadge count={countFor(value)} />
-                </span>
-              )}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent
-            alignItemWithTrigger={false}
-            align="end"
-            className="min-w-48"
-          >
-            {FILTERS.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-                <CountBadge count={countFor(item.value)} />
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="flex items-center gap-2 border-b px-4 py-3">
+        <SearchInput value={search} onChange={setSearch} />
+        <StatusFilter value={filter} onChange={setFilter} countFor={countFor} />
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
@@ -202,47 +285,16 @@ export function UsersSidebar() {
         )}
 
         <ItemGroup className="gap-0">
-          {visibleUsers.map((user, i) => {
-            const isSelected = user.id === selectedId;
-            return (
-              <Fragment key={user.id}>
-                {i > 0 && <ItemSeparator className="my-0" />}
-                <Item
-                  render={<button type="button" />}
-                  onClick={() => onSelect(user.id)}
-                  aria-current={isSelected || undefined}
-                  className="cursor-pointer rounded-none px-6 text-left hover:bg-accent aria-current:bg-accent aria-current:shadow-[inset_3px_0_0_var(--brand)]"
-                >
-                  <ItemMedia>
-                    <Avatar aria-hidden>
-                      <AvatarFallback
-                        className={cn(
-                          "font-heading font-semibold group-hover/item:text-brand",
-                          isSelected &&
-                            "bg-brand text-brand-foreground group-hover/item:text-brand-foreground",
-                        )}
-                      >
-                        {user.name.trim().charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </ItemMedia>
-                  <ItemContent className="min-w-0 gap-0.5">
-                    <ItemTitle
-                      className={cn(
-                        "w-full font-heading text-base",
-                        isSelected && "text-brand",
-                      )}
-                    >
-                      <span className="truncate">{user.name}</span>
-                    </ItemTitle>
-                    <ItemDescription className="truncate text-xs">
-                      {user.email}
-                    </ItemDescription>
-                  </ItemContent>
-                </Item>
-              </Fragment>
-            );
-          })}
+          {visibleUsers.map((user, i) => (
+            <Fragment key={user.id}>
+              {i > 0 && <ItemSeparator className="my-0" />}
+              <UserRow
+                user={user}
+                isSelected={user.id === selectedId}
+                onSelect={onSelect}
+              />
+            </Fragment>
+          ))}
         </ItemGroup>
       </ScrollArea>
     </aside>

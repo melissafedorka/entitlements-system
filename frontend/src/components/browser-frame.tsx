@@ -19,7 +19,7 @@ export function BrowserFrame({
       )}
     >
       <div className="grid grid-cols-[3.5rem_1fr_3.5rem] items-center border-b bg-muted/60 px-3 py-2">
-        <div className="flex gap-1.5" aria-hidden>
+        <div className="flex gap-1.5">
           <span className="size-2.5 rounded-full bg-muted-foreground/25" />
           <span className="size-2.5 rounded-full bg-muted-foreground/25" />
           <span className="size-2.5 rounded-full bg-muted-foreground/25" />

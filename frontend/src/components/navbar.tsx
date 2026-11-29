@@ -27,6 +27,7 @@ function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // Ensure the component is mounted before rendering the theme toggle to avoid hydration mismatch
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);

@@ -33,17 +33,17 @@ export function RevokeSubscriptionButton({
     "Couldn't revoke subscription",
   );
 
-  function handleOpenChange(next: boolean) {
+  const handleOpenChange = (next: boolean) => {
     setOpen(next);
     if (!next) setError(null);
-  }
+  };
 
-  async function handleRevoke() {
+  const handleRevoke = async () => {
     await submit(async () => {
       await revokeSubscription(subscription.id);
       setOpen(false);
     });
-  }
+  };
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>

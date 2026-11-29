@@ -7,7 +7,6 @@ import { useUsers } from "@/hooks/use-users";
 import { useViewingDate } from "@/hooks/use-viewing-date";
 import { USER_STATUSES } from "@/lib/constants";
 import { formatDate } from "@/lib/datetime";
-import { cn } from "@/lib/utils";
 import { SubscriptionStatus, type UserRead } from "@/types";
 
 function percent(part: number, whole: number) {
@@ -27,31 +26,24 @@ function StatTile({
   label,
   value,
   detail,
-  emphasis = false,
 }: {
   label: string;
   value: number | undefined;
   detail?: string;
-  emphasis?: boolean;
 }) {
   return (
-    <div className="rounded-sm border bg-card px-5 py-4 shadow-sm">
-      <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+    <div className="rounded-sm border bg-card px-5 py-4 shadow-sm flex flex-col gap-1">
+      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
         {label}
       </p>
       {value === undefined ? (
-        <Skeleton className="mt-2 h-9 w-12 rounded-sm" />
+        <Skeleton className="h-9 w-12 rounded-sm" />
       ) : (
-        <p
-          className={cn(
-            "mt-1 font-heading text-4xl font-semibold tabular-nums",
-            emphasis && "text-brand",
-          )}
-        >
+        <p className="font-heading text-4xl font-semibold tabular-nums">
           {value}
         </p>
       )}
-      <p className="mt-1 h-4 text-xs text-muted-foreground">{detail}</p>
+      <p className="h-4 text-xs text-muted-foreground">{detail}</p>
     </div>
   );
 }
@@ -71,7 +63,6 @@ function UserStats({ users }: { users: UserRead[] | undefined }) {
           users &&
           `${percent(count(SubscriptionStatus.active) ?? 0, total)}% of users`
         }
-        emphasis
       />
       <StatTile
         label="Scheduled"

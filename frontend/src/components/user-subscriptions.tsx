@@ -30,6 +30,30 @@ function endDate(sub: SubscriptionRead) {
   return formatDate(sub.revoked_at ?? sub.expires_at) ?? "—";
 }
 
+function TableLoadingSkeleton() {
+  return (
+    <>
+      {[...new Array(SKELETON_ROWS).keys()].map((index) => (
+        <TableRow key={index}>
+          <TableCell>
+            <Skeleton className="h-4 w-20 rounded-sm" />
+          </TableCell>
+          <TableCell>
+            <Skeleton className="h-5 w-16 rounded-sm" />
+          </TableCell>
+          <TableCell>
+            <Skeleton className="h-4 w-24 rounded-sm" />
+          </TableCell>
+          <TableCell>
+            <Skeleton className="h-4 w-24 rounded-sm" />
+          </TableCell>
+          <TableCell />
+        </TableRow>
+      ))}
+    </>
+  );
+}
+
 export function UserSubscriptions({ userId }: { userId: number }) {
   const {
     data: subscriptions,
@@ -73,24 +97,7 @@ export function UserSubscriptions({ userId }: { userId: number }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading &&
-                [...new Array(SKELETON_ROWS).keys()].map((index) => (
-                  <TableRow key={index}>
-                    <TableCell>
-                      <Skeleton className="h-4 w-20 rounded-sm" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-5 w-16 rounded-sm" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-24 rounded-sm" />
-                    </TableCell>
-                    <TableCell>
-                      <Skeleton className="h-4 w-24 rounded-sm" />
-                    </TableCell>
-                    <TableCell />
-                  </TableRow>
-                ))}
+              {isLoading && <TableLoadingSkeleton />}
 
               {rows.map((subscription) => (
                 <TableRow key={subscription.id} className="group/row">
@@ -122,9 +129,7 @@ export function UserSubscriptions({ userId }: { userId: number }) {
         </div>
       )}
 
-      <div className="mt-4">
-        <AddSubscriptionDialog userId={userId} />
-      </div>
+      <AddSubscriptionDialog userId={userId} />
     </div>
   );
 }

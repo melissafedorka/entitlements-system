@@ -1,7 +1,6 @@
 import createClient from "openapi-fetch";
-import type { components, paths } from "@/types/api";
-
-type ValidationError = components["schemas"]["ValidationError"];
+import type { paths } from "@/types/api";
+import type { ValidationError } from "@/types";
 
 export const api = createClient<paths>({ baseUrl: "/api" });
 

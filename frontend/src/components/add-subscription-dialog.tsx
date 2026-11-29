@@ -214,7 +214,9 @@ export function AddSubscriptionDialog({ userId }: { userId: number }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+      <DialogTrigger
+        render={<Button variant="outline" size="sm" className="mt-4" />}
+      >
         <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />
         Add subscription
       </DialogTrigger>

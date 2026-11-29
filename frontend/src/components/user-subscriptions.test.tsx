@@ -2,7 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { UserSubscriptions } from "@/components/user-subscriptions";
 import { useUserSubscriptions } from "@/hooks/use-user-subscriptions";
-import { ProductCode, SubscriptionStatus, type SubscriptionRead } from "@/types";
+import {
+  ProductCode,
+  SubscriptionStatus,
+  type SubscriptionRead,
+} from "@/types";
 
 vi.mock("@/hooks/use-user-subscriptions", () => ({
   useUserSubscriptions: vi.fn(),
@@ -52,8 +56,6 @@ describe("revoke button", () => {
     },
   );
 
-  // The status is as of the viewing date, so a subscription with a later
-  // revocation date still reads as active or scheduled.
   it.each([
     [SubscriptionStatus.active, "Active"],
     [SubscriptionStatus.scheduled, "Scheduled"],
