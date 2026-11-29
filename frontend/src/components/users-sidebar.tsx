@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { ErrorAlert } from "@/components/error-alert";
 import { AddUserDialog } from "@/components/add-user-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -86,9 +87,9 @@ export function UsersSidebar() {
   const { withViewingDate } = useViewingDate();
   const selectedId = Number(userId) || null;
 
-  function onSelect(id: number) {
+  const onSelect = (id: number) => {
     router.push(withViewingDate(`/users/${id}`), { scroll: false });
-  }
+  };
 
   const { data: users, error, isLoading } = useUsers();
   const [filter, setFilter] = useState<Filter>("all");
@@ -186,9 +187,10 @@ export function UsersSidebar() {
           ))}
 
         {error && (
-          <p className="px-6 py-3 font-heading text-sm italic text-destructive">
-            The index couldn&apos;t be loaded: {error.message}
-          </p>
+          <ErrorAlert
+            message={`Couldn't load users: ${error.message}`}
+            className="m-4 w-auto"
+          />
         )}
 
         {users?.length === 0 && (

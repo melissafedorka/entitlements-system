@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { ErrorAlert } from "@/components/error-alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -77,9 +78,7 @@ export function RevokeSubscriptionButton({
         </AlertDialogHeader>
 
         {error && (
-          <p className="font-heading text-sm italic text-destructive">
-            {error}
-          </p>
+          <ErrorAlert message={error} />
         )}
 
         <AlertDialogFooter>

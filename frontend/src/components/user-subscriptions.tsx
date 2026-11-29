@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorAlert } from "@/components/error-alert";
 import { AddSubscriptionDialog } from "@/components/add-subscription-dialog";
 import { SectionHeading } from "@/components/section-heading";
 import { SubscriptionStatusBadge } from "@/components/subscription-status-badge";
@@ -42,9 +43,10 @@ export function UserSubscriptions({ userId }: { userId: number }) {
       <SectionHeading>Subscriptions</SectionHeading>
 
       {error && (
-        <p className="mt-4 font-heading text-sm italic text-destructive">
-          Couldn&apos;t load subscriptions: {error.message}
-        </p>
+        <ErrorAlert
+          message={`Couldn't load subscriptions: ${error.message}`}
+          className="mt-4"
+        />
       )}
 
       {subscriptions?.length === 0 && (

@@ -4,6 +4,7 @@ import { useState, type SubmitEvent } from "react";
 import { endOfDay, startOfDay } from "date-fns";
 import { Add01Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { ErrorAlert } from "@/components/error-alert";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -245,9 +246,7 @@ export function AddSubscriptionDialog({ userId }: { userId: number }) {
           />
 
           {error && (
-            <p className="font-heading text-sm italic text-destructive">
-              {error}
-            </p>
+            <ErrorAlert message={error} />
           )}
 
           <DialogFooter>

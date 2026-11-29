@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorAlert } from "@/components/error-alert";
 import { SectionHeading } from "@/components/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUsers } from "@/hooks/use-users";
@@ -119,9 +120,10 @@ export function Dashboard() {
       </div>
 
       {error && (
-        <p className="mb-6 font-heading text-sm italic text-destructive">
-          Couldn&apos;t load users: {error.message}
-        </p>
+        <ErrorAlert
+          message={`Couldn't load users: ${error.message}`}
+          className="mb-6"
+        />
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">

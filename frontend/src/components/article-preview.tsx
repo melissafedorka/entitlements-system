@@ -6,6 +6,7 @@ import {
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { ErrorAlert } from "@/components/error-alert";
 import { BrowserFrame } from "@/components/browser-frame";
 import { SectionHeading } from "@/components/section-heading";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
@@ -156,9 +157,10 @@ export function ArticlePreview({ userId }: { userId: number }) {
       )}
 
       {error && (
-        <p className="mt-4 font-heading text-sm italic text-destructive">
-          Couldn&apos;t load entitlements: {error.message}
-        </p>
+        <ErrorAlert
+          message={`Couldn't load entitlements: ${error.message}`}
+          className="mt-4"
+        />
       )}
 
       <BrowserFrame url="dailyledger.com/dc/metro-weekend-service" className="mt-4">

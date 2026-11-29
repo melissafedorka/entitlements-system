@@ -1,5 +1,6 @@
 "use client";
 
+import { ErrorAlert } from "@/components/error-alert";
 import { ArticlePreview } from "@/components/article-preview";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SubscriptionStatusBadge } from "@/components/subscription-status-badge";
@@ -24,9 +25,7 @@ export function UserDetail({ userId }: { userId: number }) {
     return (
       <article className="flex-1 overflow-y-auto px-10 py-8">
         {error ? (
-          <p className="font-heading text-sm italic text-destructive">
-            Couldn&apos;t load user: {error.message}
-          </p>
+          <ErrorAlert message={`Couldn't load user: ${error.message}`} />
         ) : (
           <>
             <h2 className="text-3xl font-semibold tracking-tight">

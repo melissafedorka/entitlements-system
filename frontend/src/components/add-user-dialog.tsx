@@ -3,6 +3,7 @@
 import { useState, type SubmitEvent } from "react";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { ErrorAlert } from "@/components/error-alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -85,9 +86,7 @@ export function AddUserDialog({
           </div>
 
           {error && (
-            <p className="font-heading text-sm italic text-destructive">
-              {error}
-            </p>
+            <ErrorAlert message={error} />
           )}
 
           <DialogFooter>
