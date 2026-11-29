@@ -23,7 +23,7 @@ export function UserDetail({ userId }: { userId: number }) {
 
   if (!user) {
     return (
-      <article className="flex-1 overflow-y-auto px-10 py-8">
+      <div className="flex-1 overflow-y-auto px-10 py-8">
         {error ? (
           <ErrorAlert message={`Couldn't load user: ${error.message}`} />
         ) : (
@@ -36,12 +36,12 @@ export function UserDetail({ userId }: { userId: number }) {
             </p>
           </>
         )}
-      </article>
+      </div>
     );
   }
 
   return (
-    <article className="flex-1 overflow-y-auto px-10 py-8">
+    <div className="flex-1 overflow-y-auto px-10 py-8">
       <header className="mb-4 flex flex-wrap items-center gap-4">
         <h2 className="text-3xl font-semibold tracking-tight">{user.name}</h2>
         <SubscriptionStatusBadge status={user.subscription_status} />
@@ -50,6 +50,6 @@ export function UserDetail({ userId }: { userId: number }) {
         <UserSubscriptions userId={user.id} />
         <ArticlePreview userId={user.id} />
       </div>
-    </article>
+    </div>
   );
 }

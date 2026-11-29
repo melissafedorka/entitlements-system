@@ -18,9 +18,9 @@ function withStatus(
   users: UserRead[],
   ...statuses: (SubscriptionStatus | null)[]
 ) {
-  return users
-    .filter((u) => statuses.includes(u.subscription_status ?? null))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return users.filter((user) =>
+    statuses.includes(user.subscription_status ?? null),
+  );
 }
 
 function StatTile({
@@ -52,6 +52,41 @@ function StatTile({
         </p>
       )}
       <p className="mt-1 h-4 text-xs text-muted-foreground">{detail}</p>
+    </div>
+  );
+}
+
+function UserStats({ users }: { users: UserRead[] | undefined }) {
+  const count = (...statuses: (SubscriptionStatus | null)[]) =>
+    users && withStatus(users, ...statuses).length;
+  const total = users?.length ?? 0;
+
+  return (
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <StatTile label="Users" value={users && total} />
+      <StatTile
+        label="Active"
+        value={count(SubscriptionStatus.active)}
+        detail={
+          users &&
+          `${percent(count(SubscriptionStatus.active) ?? 0, total)}% of users`
+        }
+        emphasis
+      />
+      <StatTile
+        label="Scheduled"
+        value={count(SubscriptionStatus.scheduled)}
+        detail="Starting later"
+      />
+      <StatTile
+        label="Lapsed"
+        value={count(SubscriptionStatus.expired, SubscriptionStatus.revoked)}
+        detail={
+          users &&
+          `${count(SubscriptionStatus.expired)} expired · ${count(SubscriptionStatus.revoked)} revoked`
+        }
+      />
+      <StatTile label="No plan" value={count(null)} detail="Never subscribed" />
     </div>
   );
 }
@@ -101,9 +136,24 @@ export function Dashboard() {
   const { viewingDate } = useViewingDate();
   const { data: users, error } = useUsers();
 
-  const total = users?.length ?? 0;
-  const count = (...statuses: (SubscriptionStatus | null)[]) =>
-    users && withStatus(users, ...statuses).length;
+  const renderContent = () => {
+    if (error) {
+      return <ErrorAlert message={`Couldn't load users: ${error.message}`} />;
+    }
+
+    return (
+      <>
+        <UserStats users={users} />
+        <div className="flex flex-col gap-3">
+          <SectionHeading>Status breakdown</SectionHeading>
+          <p className="text-sm text-muted-foreground">
+            Share of all users by their current subscription status
+          </p>
+          <StatusBreakdown users={users} />
+        </div>
+      </>
+    );
+  };
 
   return (
     <div className="flex-1 overflow-y-auto px-10 py-8 flex gap-6 flex-col">
@@ -119,51 +169,7 @@ export function Dashboard() {
         </p>
       </div>
 
-      {error && (
-        <ErrorAlert
-          message={`Couldn't load users: ${error.message}`}
-          className="mb-6"
-        />
-      )}
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <StatTile label="Users" value={users && total} />
-        <StatTile
-          label="Active"
-          value={count(SubscriptionStatus.active)}
-          detail={
-            users &&
-            `${percent(count(SubscriptionStatus.active) ?? 0, total)}% of users`
-          }
-          emphasis
-        />
-        <StatTile
-          label="Scheduled"
-          value={count(SubscriptionStatus.scheduled)}
-          detail="Starting later"
-        />
-        <StatTile
-          label="Lapsed"
-          value={count(SubscriptionStatus.expired, SubscriptionStatus.revoked)}
-          detail={
-            users &&
-            `${count(SubscriptionStatus.expired)} expired · ${count(SubscriptionStatus.revoked)} revoked`
-          }
-        />
-        <StatTile
-          label="No plan"
-          value={count(null)}
-          detail="Never subscribed"
-        />
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <SectionHeading>Status breakdown</SectionHeading>
-        <p className="text-sm text-muted-foreground">
-          Share of all users by their current subscription status
-        </p>
-        <StatusBreakdown users={users} />
-      </div>
+      {renderContent()}
     </div>
   );
 }
